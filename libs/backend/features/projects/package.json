@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@nestjs/common": "12.2.0",
+    "@nestjs/common": "12.6.3",
     "@pixel-brewery/archipel-platform-core": "0.1.31",
     "@pixel-brewery/archipel-platform-database": "0.1.31",
     "@pixel-brewery/archipel-platform-mapping": "0.1.31",
