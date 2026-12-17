@@ -7,11 +7,11 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@angular/cdk": "22.2.4",
-    "@angular/common": "22.2.3",
-    "@angular/core": "22.2.3",
-    "@angular/forms": "22.2.3",
-    "@angular/router": "22.2.3",
+    "@angular/cdk": "22.3.3",
+    "@angular/common": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/router": "22.3.3",
     "@pixel-brewery/mosaik-elements-angular": "0.1.261",
     "@pixel-brewery/mosaik-elements-foundation": "0.1.261",
     "@pixel-brewery/ngpel-core": "0.0.49",
