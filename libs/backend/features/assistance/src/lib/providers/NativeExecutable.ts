@@ -2,7 +2,7 @@
 import { constants } from 'node:fs';
 import { access, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { posix } from 'node:path';
 // #endregion
 
 /** Host-owned discovery of an installed macOS ChatGPT bundle, without process or credential access. */
@@ -24,8 +24,9 @@ export class NativeExecutable {
    */
   public async codex(): Promise<string | undefined> {
     if (this._platform() !== 'darwin') return undefined;
-    for (const directory of ['/Applications', join(this._homeDirectory(), 'Applications')]) {
-      const candidate = join(
+    // macOS bundle paths keep POSIX separators even when this code is exercised on another host.
+    for (const directory of ['/Applications', posix.join(this._homeDirectory(), 'Applications')]) {
+      const candidate = posix.join(
         directory,
         'ChatGPT.app',
         'Contents',
