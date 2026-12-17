@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "varynth.example.document-note",
+    "version": "1.0.0",
+    "name": "Document Note",
+    "description": "Adds a small documentation note to the selected design-system snapshot. This known local example uses no network or external dependency.",
+    "apiVersion": 1,
+    "kind": "transform",
+    "permissions": ["project:read", "proposal:write"]
+  },
+  "source": "export default function transform(document) {\n  return {\n    document: { ...document, documents: [\n      ...document.documents.filter(entry => entry.id !== 'local-plugin-note'),\n      { id: 'local-plugin-note', title: 'Local plugin note', markdown: 'This note was proposed by the local Document Note example. Review the difference before saving.' }\n    ] },\n    message: 'Add a local plugin documentation note.'\n  };\n}\n"
+}

@@ -1,0 +1,30 @@
+<section class="product-page mx-auto flex w-full flex-col gap-3 p-3 md:p-4">
+  <header class="product-heading flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="eyebrow">{{ presenter.loc.title }}</p>
+      <h1>{{ presenter.loc.lead }}</h1>
+      <p class="heading-copy">{{ presenter.loc.hint }}</p>
+    </div>
+    <mosaik-button
+      [label]="presenter.showPackage() ? presenter.loc.packageClose : presenter.loc.packageOpen"
+      icon="import"
+      appearance="outline"
+      [attr.aria-expanded]="presenter.showPackage()"
+      aria-controls="plugin-package-inspection"
+      (click)="presenter.togglePackageCommand.execute()"
+    />
+  </header>
+  @if (presenter.error(); as error) {
+    <mosaik-message
+      role="alert"
+      variant="danger"
+      [header]="presenter.loc.error"
+      [content]="error"
+    />
+  }
+  <varynth-plugin-package class="contents" />
+  <varynth-plugin-list class="contents" />
+  <varynth-plugin-run class="contents" />
+  <varynth-plugin-proposal-diff class="contents" />
+  <p class="supporting-copy">{{ presenter.loc.noStore }}</p>
+</section>

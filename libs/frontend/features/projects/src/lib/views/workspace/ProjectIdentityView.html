@@ -1,0 +1,41 @@
+<mosaik-card class="block max-w-3xl"
+  ><mosaik-card-content slot="content"
+    ><div class="flex flex-col gap-3">
+      <h2 class="[font:var(--mosaik-typography-headline5)]">
+        {{ presenter.loc.projectIdentity }}
+      </h2>
+      <mosaik-textbox [label]="presenter.loc.name" [formField]="presenter.form.name" />
+      <mosaik-textbox [label]="presenter.loc.namespace" [formField]="presenter.form.namespace" />
+      <p class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.namespaceRules }}
+      </p>
+      <div class="flex flex-wrap gap-1">
+        <mosaik-button
+          [label]="presenter.loc.saveMetadata"
+          variant="primary"
+          appearance="solid"
+          [disabled]="!presenter.saveCommand.canExecute()"
+          [isBusy]="presenter.saveCommand.isExecuting()"
+          (click)="presenter.saveCommand.execute()"
+        /><mosaik-button
+          [label]="presenter.loc.discardAll"
+          appearance="plain"
+          [disabled]="!presenter.hasDrafts()"
+          (click)="presenter.discardAllCommand.execute()"
+        />
+      </div>
+      <div class="mt-2 flex flex-wrap gap-1 pt-2">
+        <mosaik-button
+          [label]="presenter.loc.duplicate"
+          appearance="outline"
+          [disabled]="!presenter.duplicateCommand.canExecute()"
+          (click)="presenter.duplicateCommand.execute()"
+        /><mosaik-button
+          [label]="presenter.archived() ? presenter.loc.restore : presenter.loc.archive"
+          appearance="plain"
+          [variant]="presenter.archived() ? 'neutral' : 'danger'"
+          [disabled]="!presenter.toggleArchiveCommand.canExecute()"
+          (click)="presenter.toggleArchiveCommand.execute()"
+        />
+      </div></div></mosaik-card-content
+></mosaik-card>

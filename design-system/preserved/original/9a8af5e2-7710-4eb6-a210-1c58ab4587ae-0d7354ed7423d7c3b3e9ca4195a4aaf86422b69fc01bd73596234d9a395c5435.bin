@@ -1,0 +1,126 @@
+<section class="product-page mx-auto flex w-full flex-col gap-3 p-3 md:p-4">
+  <header class="product-heading flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0"><p class="eyebrow">{{ presenter.loc.title }}</p><h1>{{ presenter.loc.lead }}</h1><p class="heading-copy">{{ presenter.loc.hint }}</p></div>
+    <mosaik-button [label]="presenter.showPackage() ? presenter.loc.packageClose : presenter.loc.packageOpen" icon="import" appearance="outline" [attr.aria-expanded]="presenter.showPackage()" aria-controls="plugin-package-inspection" (click)="presenter.togglePackage.execute()" />
+  </header>
+  @if (presenter.error(); as error) { <mosaik-message variant="danger" [header]="presenter.loc.error" [content]="error" /> }
+  @if (presenter.showPackage()) {
+    <mosaik-card id="plugin-package-inspection" class="product-card block min-w-0">
+      <mosaik-card-content>
+        <div class="card-body flex min-w-0 flex-col gap-3">
+          <div class="flex flex-wrap items-start justify-between gap-2"><div><p class="eyebrow">{{ presenter.loc.packageDetails }}</p><h2>{{ presenter.loc.inspection }}</h2></div><mosaik-button [label]="presenter.loc.packageClose" appearance="plain" (click)="presenter.togglePackage.execute()" /></div>
+          <mosaik-filebox [label]="presenter.loc.package" [placeholder]="presenter.loc.chooseFile" [accept]="['.varynth-plugin.json','application/json']" [multiple]="false" [disabled]="presenter.checking()" (filesSelected)="presenter.choose.execute($event.files)" />
+          <p class="supporting-copy">{{ presenter.loc.packageHint }}</p>
+          @if (presenter.checking()) { <p role="status" class="supporting-copy">{{ presenter.loc.checking }}</p> }
+          @if (presenter.preview(); as preview) {
+            <div class="permission-layout grid min-w-0 gap-3">
+              <div><h3>{{ preview.manifest.name }}</h3><p class="product-copy mt-1">{{ preview.manifest.description }}</p><dl class="property-list"><div><dt>{{ presenter.loc.version }}</dt><dd>{{ preview.manifest.version }}</dd></div><div><dt>{{ presenter.loc.bytes }}</dt><dd>{{ preview.sourceBytes }}</dd></div></dl><p class="supporting-copy mt-2">{{ presenter.loc.fingerprint }}</p><code class="fingerprint">{{ preview.fingerprint }}</code></div>
+              <div class="flex min-w-0 flex-col gap-2"><h3>{{ presenter.loc.consentHeading }}</h3><ul class="permission-list">@for (permission of presenter.previewPermissions(); track permission.permission) { <li><mosaik-icon icon="link" /><span>{{ permission.label }}</span></li> }</ul><p class="supporting-copy">{{ presenter.loc.consentHint }}</p><mosaik-checkbox [label]="presenter.loc.consent" [formField]="presenter.consentForm.confirmed" /></div>
+            </div>
+            <div class="card-footer flex justify-end"><mosaik-button [label]="presenter.loc.install" variant="primary" appearance="solid" [disabled]="!presenter.install.canExecute()" [isBusy]="presenter.install.executing()" (click)="presenter.install.execute()" /></div>
+          }
+          <section class="examples-section flex flex-col gap-1"><h3>{{ presenter.loc.sample }}</h3><p class="supporting-copy">{{ presenter.loc.sampleHint }}</p><div class="flex flex-wrap gap-1">@for (example of presenter.examples; track example.kind) { <mosaik-button [label]="example.label" icon="download" appearance="plain" (click)="presenter.downloadSample.execute(example.kind)" /> }</div></section>
+        </div>
+      </mosaik-card-content>
+    </mosaik-card>
+  }
+
+  <div class="product-toolbar flex flex-wrap items-center justify-between gap-2">
+    <h2 class="toolbar-title">{{ presenter.loc.installed }}</h2>
+    <div class="flex flex-wrap items-center gap-1"><mosaik-badge [label]="presenter.plugins().length + ' ' + presenter.loc.localCount" appearance="soft" /><mosaik-button [label]="presenter.loc.refresh" appearance="plain" [isBusy]="presenter.loading()" (click)="presenter.reload.execute()" /></div>
+  </div>
+  @if (presenter.loading()) { <p role="status" class="supporting-copy">{{ presenter.loc.loading }}</p> }
+  <div class="plugin-grid grid min-w-0 grid-cols-1 gap-3">
+    @for (card of presenter.pluginCards(); track card.plugin.id) {
+      <mosaik-card class="product-card block min-w-0" [class.selected]="card.selected">
+        <mosaik-card-content>
+          <div class="card-body package-card flex min-w-0 flex-col gap-2">
+            <div class="plugin-identity flex flex-wrap items-center gap-1.5">
+              <span class="identity-icon"><mosaik-icon [icon]="card.icon" /></span>
+              <div class="min-w-0 flex-1"><h2>{{ card.plugin.manifest.name }}</h2><p class="supporting-copy mt-0.5">{{ card.role }} · {{ card.plugin.manifest.version }}</p></div>
+              <mosaik-badge [label]="card.plugin.removedAt ? presenter.loc.removed : card.plugin.enabled ? presenter.loc.enabled : presenter.loc.disabled" [variant]="card.plugin.removedAt ? 'warning' : card.plugin.enabled ? 'success' : 'neutral'" appearance="soft" />
+            </div>
+            <p class="product-copy">{{ card.plugin.manifest.description }}</p>
+            <p class="permission-note supporting-copy"><mosaik-icon icon="info" />{{ card.plugin.manifest.permissions.length }} {{ presenter.loc.permissionCount }}</p>
+            <footer class="card-footer flex flex-wrap items-center justify-between gap-1">
+              <mosaik-button [label]="presenter.loc.details" appearance="outline" [attr.aria-expanded]="card.selected" aria-controls="plugin-package-details" (click)="presenter.details.execute(card.selected ? null : card.plugin.id)" />
+              @if (card.plugin.removedAt) { <mosaik-button [label]="presenter.loc.restore" appearance="plain" [disabled]="!presenter.state.canExecute()" (click)="presenter.state.execute({id:card.plugin.id,action:'restore'})" /> }
+              @else { <mosaik-button [label]="card.plugin.enabled ? presenter.loc.disable : presenter.loc.enable" appearance="plain" [disabled]="!presenter.state.canExecute()" (click)="presenter.state.execute({id:card.plugin.id,action:card.plugin.enabled ? 'disable' : 'enable'})" /> }
+            </footer>
+          </div>
+        </mosaik-card-content>
+      </mosaik-card>
+    } @empty {
+      @if (!presenter.loading()) {
+        <mosaik-card class="product-card empty-card block min-w-0"><mosaik-card-content><div class="card-body flex min-w-0 flex-col items-start gap-2"><span class="identity-icon"><mosaik-icon icon="add" /></span><h2>{{ presenter.loc.emptyLead }}</h2><p class="product-copy">{{ presenter.loc.emptyHint }}</p><mosaik-button [label]="presenter.loc.packageOpen" appearance="outline" [attr.aria-expanded]="presenter.showPackage()" (click)="presenter.togglePackage.execute()" /></div></mosaik-card-content></mosaik-card>
+      }
+    }
+  </div>
+  <p class="supporting-copy">{{ presenter.loc.capacity }}</p>
+
+  @if (presenter.selectedDetails(); as plugin) {
+    <mosaik-card id="plugin-package-details" class="product-card block min-w-0">
+      <mosaik-card-content>
+        <div class="card-body flex min-w-0 flex-col gap-3">
+          <div class="flex flex-wrap items-start justify-between gap-2"><div><p class="eyebrow">{{ presenter.loc.packageDetails }}</p><h2>{{ plugin.manifest.name }}</h2></div><mosaik-button [label]="presenter.loc.closeDetails" appearance="plain" (click)="presenter.details.execute(null)" /></div>
+          <div class="permission-layout grid min-w-0 gap-3">
+            <div><p class="product-copy">{{ plugin.manifest.description }}</p><dl class="property-list"><div><dt>{{ presenter.loc.version }}</dt><dd>{{ plugin.manifest.version }}</dd></div><div><dt>{{ presenter.loc.origin }}</dt><dd>{{ presenter.loc.localManifest }}</dd></div><div><dt>{{ presenter.loc.identifier }}</dt><dd><code>{{ plugin.manifest.id }}</code></dd></div></dl><p class="supporting-copy mt-2">{{ presenter.loc.fingerprint }}</p><code class="fingerprint">{{ plugin.fingerprint }}</code></div>
+            <div><h3>{{ presenter.loc.consentHeading }}</h3><ul class="permission-list">@for (permission of presenter.detailPermissions(); track permission.permission) { <li><mosaik-icon icon="link" /><span>{{ permission.label }}</span></li> }</ul></div>
+          </div>
+          <footer class="card-footer flex flex-wrap items-center justify-between gap-2">
+            <span class="supporting-copy">{{ presenter.loc.localOnly }}</span>
+            <div class="flex flex-wrap gap-1">
+              @if (plugin.removedAt) { <mosaik-button [label]="presenter.loc.restore" appearance="outline" [disabled]="!presenter.state.canExecute()" (click)="presenter.state.execute({id:plugin.id,action:'restore'})" /> }
+              @else {
+                <mosaik-button [label]="presenter.loc.remove" appearance="plain" [disabled]="!presenter.state.canExecute()" (click)="presenter.state.execute({id:plugin.id,action:'remove'})" />
+                @if (plugin.enabled) { <mosaik-button [label]="presenter.loc.chooseForRun" appearance="outline" [disabled]="!presenter.chooseForRun.canExecute()" (click)="presenter.chooseForRun.execute(plugin.id)" /> }
+              }
+            </div>
+          </footer>
+        </div>
+      </mosaik-card-content>
+    </mosaik-card>
+  }
+
+
+
+  @if (presenter.enabledPlugins().length) {
+    <mosaik-card class="product-card block min-w-0">
+      <mosaik-card-content>
+        <div class="card-body flex min-w-0 flex-col gap-3">
+          <div><p class="eyebrow">{{ presenter.loc.selectedInput }}</p><h2>{{ presenter.loc.runTitle }}</h2></div>
+          <div class="run-fields grid min-w-0 gap-2">
+            <mosaik-select [label]="presenter.loc.plugin" [formField]="presenter.selectionForm.pluginId" [disabled]="presenter.run.executing()">@for (plugin of presenter.enabledPlugins(); track plugin.id) { <mosaik-select-item [label]="plugin.manifest.name + ' · ' + plugin.manifest.version" [value]="plugin.id" /> }</mosaik-select>
+            <mosaik-select [label]="presenter.loc.project" [formField]="presenter.selectionForm.projectId" [disabled]="presenter.run.executing()">@for (project of presenter.projects(); track project.id) { <mosaik-select-item [label]="project.label" [value]="project.id" /> }</mosaik-select>
+          </div>
+          @if (presenter.selectedKind() === 'importer') {
+            <mosaik-filebox [label]="presenter.loc.importerInput" [accept]="['.json','application/json']" [multiple]="false" [disabled]="presenter.run.executing()" (filesSelected)="presenter.chooseInput.execute($event.files)" />
+            <p class="supporting-copy">{{ presenter.loc.importerInputHint }}</p>
+            @if (presenter.input(); as input) { <code class="fingerprint">{{ input.name }}</code> }
+          }
+          <p class="product-copy">{{ presenter.runHint() }}</p>
+          @if (!presenter.supported) { <mosaik-message variant="warning" [content]="presenter.loc.unavailable" /> }
+          <footer class="card-footer flex flex-wrap items-center justify-between gap-2"><span class="supporting-copy">{{ presenter.loc.localOnly }}</span><div class="flex flex-wrap gap-1"><mosaik-button [label]="presenter.runLabel()" icon="arrow-right" variant="primary" [appearance]="presenter.showPackage() && presenter.preview() ? 'outline' : 'solid'" [disabled]="!presenter.run.canExecute()" [isBusy]="presenter.run.executing()" (click)="presenter.run.execute()" />@if (presenter.run.executing()) { <mosaik-button [label]="presenter.loc.cancel" appearance="plain" (click)="presenter.cancel.execute()" /> }</div></footer>
+          @if (presenter.run.executing()) { <p role="status" class="supporting-copy">{{ presenter.loc.running }}</p> }
+          @if (presenter.proposal()) { <section class="result-section flex flex-col gap-2"><h3>{{ presenter.loc.proposal }}</h3><p class="product-copy">{{ presenter.loc.proposalHint }}</p>@if (!presenter.differences().length) { <p class="supporting-copy">{{ presenter.loc.noChanges }}</p> }<div><mosaik-button [label]="presenter.loc.review" appearance="outline" [disabled]="!presenter.review.canExecute()" (click)="presenter.review.execute()" /></div></section> }
+          @if (presenter.result()?.file; as file) { <section class="result-section flex flex-col gap-2"><h3>{{ presenter.loc.exportResult }}</h3><p class="product-copy break-words">{{ file.name }} · {{ file.mediaType }}</p><div><mosaik-button [label]="presenter.loc.downloadResult" icon="download" appearance="outline" (click)="presenter.downloadResult.execute()" /></div></section> }
+          @if (presenter.result()?.kind === 'check') {
+            <section class="result-section flex flex-col gap-2"><h3>{{ presenter.loc.diagnosticsTitle }}</h3>
+              @for (diagnostic of presenter.result()?.diagnostics ?? []; track $index) {
+                <mosaik-message [variant]="diagnostic.severity === 'error' ? 'danger' : diagnostic.severity === 'warning' ? 'warning' : 'info'" [header]="diagnostic.severity === 'error' ? presenter.loc.diagnosticError : diagnostic.severity === 'warning' ? presenter.loc.diagnosticWarning : presenter.loc.diagnosticInfo"><div slot="content"><p>{{ diagnostic.message }}</p><code class="fingerprint">{{ diagnostic.code }}</code></div></mosaik-message>
+                @if (diagnostic.path) { <code class="fingerprint">{{ diagnostic.path }}</code> }
+              } @empty { <p class="product-copy">{{ presenter.loc.noDiagnostics }}</p> }
+            </section>
+          }
+        </div>
+      </mosaik-card-content>
+    </mosaik-card>
+  } @else if (presenter.plugins().length) { <p class="product-copy">{{ presenter.loc.activateHint }}</p> }
+
+  @if (presenter.differences().length) {
+    <mosaik-card class="product-card block min-w-0"><mosaik-card-content><div class="card-body flex min-w-0 flex-col gap-2"><h2>{{ presenter.loc.proposal }}</h2><p class="supporting-copy">{{ presenter.loc.diffLimit }}</p>
+      @for (difference of presenter.differences(); track difference.path) { <article class="difference-item min-w-0"><code class="fingerprint">{{ difference.path }}</code><div class="mt-1 grid min-w-0 gap-2 md:grid-cols-2"><div class="min-w-0"><p class="supporting-copy">{{ presenter.loc.before }}</p><pre class="diff-value">{{ difference.before | valueText }}</pre></div><div class="min-w-0"><p class="supporting-copy">{{ presenter.loc.after }}</p><pre class="diff-value">{{ difference.after | valueText }}</pre></div></div></article> }
+    </div></mosaik-card-content></mosaik-card>
+  }
+  <p class="supporting-copy">{{ presenter.loc.noStore }}</p>
+</section>

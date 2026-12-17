@@ -1,0 +1,5 @@
+{
+  "extends": "../../../../tsconfig.backend.json",
+  "compilerOptions": { "types": ["node", "vitest/globals"] },
+  "include": ["src/**/*.ts"]
+}

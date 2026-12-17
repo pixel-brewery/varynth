@@ -1,0 +1,67 @@
+@if (presenter.selected(); as connection) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="eyebrow">
+              {{
+                connection.kind === 'api-key'
+                  ? presenter.loc.connectionSource
+                  : presenter.loc.native
+              }}
+            </p>
+            <h2>{{ presenter.selectedCard()?.label }}</h2>
+          </div>
+          @if (presenter.selectedCard(); as card) {
+            <mosaik-badge [label]="card.stateLabel" [variant]="card.variant" appearance="soft" />
+          }
+        </div>
+        <dl class="property-list grid gap-1">
+          <div>
+            <dt>{{ presenter.loc.connectionType }}</dt>
+            <dd>
+              {{ connection.kind === 'api-key' ? presenter.loc.api : presenter.loc.native }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ presenter.loc.connectionScope }}</dt>
+            <dd>
+              {{
+                connection.id === 'codex-native'
+                  ? presenter.loc.loginAndStatus
+                  : presenter.loc.explanationAndProposals
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ presenter.loc.connectionStorage }}</dt>
+            <dd>
+              {{ connection.kind === 'api-key' ? presenter.loc.session : presenter.loc.ownProfile }}
+            </dd>
+          </div>
+        </dl>
+        @if (connection.kind === 'api-key') {
+          <varynth-connection-api-key class="contents" />
+        } @else {
+          <varynth-connection-native-sign-in class="contents" />
+        }
+      </div>
+    </mosaik-card-content>
+    <mosaik-card-footer>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="supporting-copy">{{
+          connection.kind === 'api-key' ? presenter.loc.session : presenter.loc.ownProfile
+        }}</span>
+        <mosaik-button
+          [label]="presenter.loc.disconnect"
+          appearance="plain"
+          variant="danger"
+          [disabled]="!presenter.disconnectCommand.canExecute()"
+          [isBusy]="presenter.disconnectCommand.isExecuting()"
+          (click)="presenter.disconnectCommand.execute()"
+        />
+      </div>
+    </mosaik-card-footer>
+  </mosaik-card>
+}

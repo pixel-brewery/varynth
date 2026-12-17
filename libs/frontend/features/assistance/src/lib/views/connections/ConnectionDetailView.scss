@@ -1,0 +1,15 @@
+@use '../product-copy';
+
+.property-list {
+  margin: 0;
+  font: var(--mosaik-typography-caption);
+}
+.property-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: calc(var(--mosaik-layout-space) * 2);
+}
+.property-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

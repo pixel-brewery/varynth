@@ -1,0 +1,55 @@
+<mosaik-split mosaikPane="sidebar" position="17%" class="shell-layout" [class.macos-desktop]="presenter.isMacDesktop">
+  <aside slot="start" class="sidebar">
+    @if(presenter.isMacDesktop){<div class="native-window-controls" aria-hidden="true"></div>}
+    <div class="sidebar-brand">
+      <div class="wordmark"><svg aria-hidden="true" viewBox="0 0 28 28" class="brand-mark" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 10 17L24 6M9 6l5 8 5-8"/></svg><span>varynth.</span></div>
+      <mosaik-badge [label]="presenter.loc.local" appearance="soft" size="small" />
+    </div>
+    <nav [attr.aria-label]="presenter.loc.areas" class="sidebar-body">
+      <p class="section-label">{{presenter.loc.areas}}</p>
+      <mosaik-menu>
+        @for(item of presenter.globalNav();track item.path){<mosaik-menu-item [label]="item.name" [icon]="item.icon" [isActive]="item.active" (click)="presenter.navigate.execute(item.path)"></mosaik-menu-item>}
+      </mosaik-menu>
+      @if(presenter.selected();as project){
+        <div class="sidebar-divider"></div>
+        <p class="section-label project-label"><span>{{project.name}}</span><mosaik-icon icon="chevron-down"/></p>
+        @for(group of presenter.projectGroups();track $index){
+          <mosaik-menu [class.token-navigation]="group.nested">
+            @for(item of group.items;track item.path){<mosaik-menu-item [label]="item.name" [icon]="item.icon" [isActive]="item.active" (click)="presenter.navigate.execute(item.path)">@if(item.count!==undefined){<span slot="end" class="menu-count">{{item.count}}</span>}</mosaik-menu-item>}
+          </mosaik-menu>
+        }
+        @if(presenter.navigationNote();as note){<div class="sidebar-note"><mosaik-icon icon="link"/><span>{{note}}</span></div>}
+      }@else{
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-note"><mosaik-icon icon="folder-open"/><span>{{presenter.loc.note}}<small>{{presenter.loc.noteDetail}}</small></span></div>
+      }
+      <p class="section-label">{{presenter.loc.tools}}</p>
+      <mosaik-menu>@for(item of presenter.extras();track item.path){<mosaik-menu-item [label]="item.name" [icon]="item.icon" [isActive]="item.active" (click)="presenter.navigate.execute(item.path)"></mosaik-menu-item>}</mosaik-menu>
+    </nav>
+    <div class="sidebar-bottom">
+      @if(presenter.adVisible()){
+        <mosaik-card class="promotion"><div slot="content">
+          <div class="promotion-heading"><span>{{presenter.loc.ad}}</span><mosaik-button appearance="plain" variant="neutral" size="tiny" icon="clear" [attr.aria-label]="presenter.loc.adClose" (click)="presenter.dismissAd.execute()" /></div>
+          <p class="promotion-name"><mosaik-icon [icon]="presenter.ad().icon"/>{{presenter.ad().name}}</p><p class="promotion-copy">{{presenter.ad().text}}</p>
+          <mosaik-anchor appearance="plain" icon="arrow-right" [label]="presenter.loc.adOpen" [href]="'https://beta.mosaik.breadstone.de/components/'+presenter.ad().slug" target="_blank" rel="noopener noreferrer" />
+        </div></mosaik-card>
+      }
+      <div class="sidebar-divider"></div>
+      <mosaik-menu><mosaik-menu-item [label]="presenter.loc.settings" icon="settings" [isActive]="presenter.title()===presenter.loc.settings" (click)="presenter.navigate.execute('/settings')"></mosaik-menu-item><mosaik-menu-item [label]="presenter.loc.foundations" icon="contrast" [isActive]="presenter.title()===presenter.loc.foundations" (click)="presenter.navigate.execute('/foundations')"></mosaik-menu-item></mosaik-menu>
+      <p class="local-status"><i aria-hidden="true"></i>{{presenter.loc.local}}</p>
+    </div>
+  </aside>
+  <div slot="end" class="shell-content">
+    <header class="topbar">
+      <nav class="breadcrumb" [attr.aria-label]="presenter.loc.breadcrumb">
+        <mosaik-breadcrumb>
+          <mosaik-breadcrumb-item class="workspace-crumb" [label]="presenter.workspaceName()" [attr.title]="presenter.workspaceName()" routerLink="/projects" underline="hover" />
+          @if(presenter.breadcrumbProject();as project){<mosaik-breadcrumb-item class="project-crumb" [label]="project.label" [attr.title]="project.label" [routerLink]="project.href" underline="hover" />}
+          <mosaik-breadcrumb-item class="current-crumb" [label]="presenter.title()" [isActive]="true" underline="never" aria-current="page" />
+        </mosaik-breadcrumb>
+      </nav>
+      <div class="topbar-end">@if(presenter.eventStatus()==='disconnected'){<span class="connection-status" role="status">{{presenter.loc.connectionLost}}</span><mosaik-button [label]="presenter.loc.retryConnection" appearance="plain" variant="neutral" size="small" (click)="presenter.retryEvents.execute()"/>}<span class="surface-note">{{presenter.surface}} · {{presenter.loc.local}}</span><mosaik-button [label]="presenter.loc.account" appearance="plain" variant="neutral" size="small" (click)="presenter.navigate.execute('/account')"/><mosaik-button [icon]="presenter.mode()==='light'?'moon':'sun'" [attr.aria-label]="presenter.loc.mode" appearance="plain" variant="neutral" size="small" (click)="presenter.toggleMode.execute()"/></div>
+    </header>
+    <main class="shell-main"><router-outlet/></main>
+  </div>
+</mosaik-split>

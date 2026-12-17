@@ -1,0 +1,5 @@
+@container workspace (min-width: 880px) {
+  .creation-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

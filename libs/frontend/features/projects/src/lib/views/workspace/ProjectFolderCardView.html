@@ -1,0 +1,102 @@
+<mosaik-card class="block max-w-3xl"
+  ><mosaik-card-content slot="content"
+    ><div class="flex min-w-0 flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.projectFolder }}
+        </h2>
+        <mosaik-badge
+          [label]="presenter.stateLabel()"
+          [variant]="presenter.stateVariant()"
+          appearance="soft"
+        />
+      </div>
+      <p class="[font:var(--mosaik-typography-body2)]">{{ presenter.loc.folderHint }}</p>
+      @if (presenter.error(); as error) {
+        <mosaik-message variant="danger" [content]="error" />
+      }
+      @if (presenter.notice(); as notice) {
+        <mosaik-message role="status" variant="success" [content]="notice" />
+      }
+      @if (presenter.loading()) {
+        <mosaik-busy-state role="status" [header]="presenter.loc.loading" />
+      }
+      @if (presenter.status(); as folder) {
+        @if (folder.path) {
+          <dl class="flex min-w-0 flex-col gap-1 [font:var(--mosaik-typography-caption)]">
+            <dt>{{ presenter.loc.folderPath }}</dt>
+            <dd>
+              <code class="block break-all">{{ folder.path }}</code>
+            </dd>
+            <dt class="mt-1">{{ presenter.loc.folderWrittenRevision }}</dt>
+            <dd>
+              {{
+                folder.syncedRevision === null
+                  ? presenter.loc.folderNotWritten
+                  : `${presenter.loc.revision} ${folder.syncedRevision}`
+              }}
+            </dd>
+            <dt class="mt-1">{{ presenter.loc.folderSavedHead }}</dt>
+            <dd>{{ presenter.loc.revision }} {{ folder.currentRevision }}</dd>
+          </dl>
+          @if (folder.state === 'pending') {
+            <mosaik-message
+              role="status"
+              variant="info"
+              [content]="presenter.loc.folderPendingHint"
+            />
+          }
+          @if (presenter.persistedError(); as error) {
+            <mosaik-message variant="warning" [content]="error" />
+          }
+        } @else {
+          <p class="[font:var(--mosaik-typography-body2)]">
+            {{ presenter.loc.folderUnboundHint }}
+          </p>
+        }
+      }
+      @if (!presenter.pickerAvailable) {
+        <mosaik-message variant="info" [content]="presenter.loc.folderDesktopHint" />
+      }
+      <p class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.folderChooseHint }}
+      </p>
+      <div class="mt-1 flex flex-wrap gap-1 pt-2">
+        <mosaik-button
+          [label]="presenter.loc.chooseRepositoryFolder"
+          icon="folder-open"
+          appearance="outline"
+          [disabled]="!presenter.chooseCommand.canExecute()"
+          [isBusy]="presenter.action() === 'choose'"
+          (click)="presenter.chooseCommand.execute()"
+        />
+        <mosaik-button
+          [label]="presenter.loc.syncProjectFolder"
+          icon="restore"
+          appearance="outline"
+          [disabled]="!presenter.syncCommand.canExecute()"
+          [isBusy]="presenter.action() === 'sync'"
+          (click)="presenter.syncCommand.execute()"
+        />
+        <mosaik-button
+          [label]="presenter.loc.refreshFolderStatus"
+          appearance="plain"
+          [disabled]="!presenter.refreshCommand.canExecute()"
+          [isBusy]="presenter.loading()"
+          (click)="presenter.refreshCommand.execute()"
+        />
+        <mosaik-button
+          [label]="presenter.loc.detachProjectFolder"
+          appearance="plain"
+          variant="danger"
+          [disabled]="!presenter.detachCommand.canExecute()"
+          [isBusy]="presenter.action() === 'detach'"
+          (click)="presenter.detachCommand.execute()"
+        />
+      </div>
+      <p class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.folderDetachHint }}
+      </p>
+    </div></mosaik-card-content
+  ></mosaik-card
+>

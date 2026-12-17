@@ -1,0 +1,24 @@
+{
+  "name": "varynth-database",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "tags": ["scope:backend", "type:database"],
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "prisma generate --config prisma.config.ts",
+        "cwd": "apps/database"
+      }
+    },
+    "validate": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "prisma validate --config prisma.config.ts",
+        "cwd": "apps/database"
+      }
+    }
+  }
+}

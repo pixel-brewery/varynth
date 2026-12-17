@@ -1,0 +1,73 @@
+<section
+  class="mx-auto flex w-full max-w-[calc(var(--mosaik-layout-space)*200)] flex-col gap-4 p-4"
+>
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex min-w-0 flex-col gap-1">
+      <p class="[font:var(--mosaik-typography-overline)]">
+        {{ presenter.creating() ? presenter.loc.newSystem : presenter.loc.yourWorkspace }}
+      </p>
+      @if (presenter.creating()) {
+        <h1 class="[font:var(--mosaik-typography-headline3)]">{{ presenter.loc.createLead }}</h1>
+        <p class="max-w-prose [font:var(--mosaik-typography-body2)]">
+          {{ presenter.loc.createHint }}
+        </p>
+      } @else {
+        <h1 class="[font:var(--mosaik-typography-headline1)]">
+          {{ presenter.loc.projectHeroFirst }}<br />{{ presenter.loc.projectHeroSecond }}.
+        </h1>
+        <p class="[font:var(--mosaik-typography-caption)]">{{ presenter.loc.projectHint }}</p>
+      }
+    </div>
+    @if (presenter.creating()) {
+      <mosaik-button
+        [label]="presenter.loc.backToProjects"
+        icon="arrow-left"
+        appearance="plain"
+        (click)="presenter.back.execute()"
+      />
+    } @else {
+      <div class="flex flex-wrap gap-1">
+        <mosaik-button
+          [label]="presenter.loc.createProject"
+          icon="add"
+          variant="primary"
+          appearance="solid"
+          (click)="presenter.newProject.execute()"
+        />
+        <mosaik-button
+          [label]="presenter.loc.importSystem"
+          icon="import"
+          appearance="outline"
+          (click)="presenter.importProject.execute()"
+        />
+      </div>
+    }
+  </header>
+
+  @if (presenter.notice(); as notice) {
+    <mosaik-message
+      role="status"
+      variant="success"
+      [header]="presenter.loc.notice"
+      [content]="notice"
+    />
+  }
+
+  @if (presenter.creating()) {
+    <varynth-project-create class="contents" />
+  } @else {
+    <varynth-project-catalog-toolbar class="contents" />
+    <varynth-project-grid class="contents" />
+
+    <mosaik-divider />
+    <div class="flex flex-wrap items-start gap-2">
+      <p class="[font:var(--mosaik-typography-caption)]">{{ presenter.loc.principleIndex }}</p>
+      <div class="flex min-w-0 flex-col gap-0.5">
+        <h2 class="[font:var(--mosaik-typography-subtitle2)]">
+          {{ presenter.loc.moreThanPalette }}
+        </h2>
+        <p class="[font:var(--mosaik-typography-caption)]">{{ presenter.loc.commonContext }}</p>
+      </div>
+    </div>
+  }
+</section>

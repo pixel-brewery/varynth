@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "language": "en",
+  "project": {
+    "name": "Varynth",
+    "slug": "varynth",
+    "website": "https://pixel-brewery.github.io/varynth/",
+    "repository": "https://github.com/pixel-brewery/varynth"
+  },
+  "description": "Varynth brings design tokens, theme contexts, component records, assets and documentation into one local workspace. Review imports and changes, follow references and keep saved revisions across browser and desktop.",
+  "image": {
+    "file": "project-card.webp",
+    "format": "webp",
+    "width": 960,
+    "height": 540,
+    "alt": "Varynth's graphite nested-V app icon beside ceramic color tokens, light and dark tiles, a typography specimen and translucent reference panels."
+  },
+  "artwork": {
+    "kind": "illustration",
+    "generator": "Built-in Imagegen",
+    "generatedOn": "2026-11-05",
+    "prompt": "Use case: ads-marketing. Asset type: compact portfolio project card in a matched application series. Create a finished 16:9 landscape image, target 1536 x 864. Image 1 is the Resonanz MASTER CARD: match its exact framing, typography scale, pure white / very light warm-gray seamless background, soft studio lighting, grounded shadows, restrained tactile ceramic/glass materials, generous 7 percent safe margins and premium editorial quality. Image 2 is Varynth’s canonical graphite macOS app tile with its exact white nested V glyph; preserve this icon above the large exact black word \"Varynth\" in the left brand area. The left third holds the brand lockup, the right two thirds an elegant sculptural metaphor for a design-system workspace: a stepped ceramic collection of color-swatch tiles in royal blue, mint, pale gray and charcoal; two translucent glass sheets with simple engraved color-reference lines linking matching swatches; a thin typography specimen tile bearing only \"Aa\"; two small paired light/dark sample tiles and a quiet stacked component tile. Arrange as one orderly cohesive product still life. Materials white ceramic, frosted glass, graphite, restrained blue #2563eb and mint accents from Varynth’s synthetic Orbit design system. The design-system metaphor is about related tokens, themes and components. Match the master’s physical scale and calm brightness; do not repeat its microphone, waveform or audio subject. No screenshot, operating UI controls, dashboards, dense text, tagline, subtitle, other prose, people, robots, brains, clouds, watermarks, unrelated logos or background gradients. The exact word \"Varynth\" must be large, readable at 600px wide and spelled V-a-r-y-n-t-h."
+  },
+  "blogDescription": "Design systems are easier to understand when values keep their context. Varynth connects imported definitions, resolved tokens, theme contexts and the supporting components, documentation and assets in a local project.\n\n- **Understand relationships:** inspect source values, aliases and resolved tokens across theme contexts.\n- **Review deliberate changes:** preview imports and validated proposals before saving a revision.\n- **Keep the context:** preserve original sources and assets in a project ZIP shared by the browser and desktop workflow."
+}

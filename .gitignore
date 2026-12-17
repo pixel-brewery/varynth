@@ -1,0 +1,15 @@
+node_modules/
+.codex-work/
+.quivra.lock
+.DS_Store
+dist/
+.nx/
+.angular/
+.yarn/install-state.gz
+.varynth/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+libs/backend/database/src/.generated/

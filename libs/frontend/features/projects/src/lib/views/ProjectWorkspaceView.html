@@ -1,0 +1,62 @@
+@if (presenter.project()) {
+  @if (presenter.section() === 'tokens') {
+    <mosaik-split
+      mosaikPane="inspector"
+      class="h-[calc(100dvh-var(--mosaik-layout-space)*7)] min-h-0 w-full min-w-0"
+    >
+      <varynth-token-catalog slot="start" class="block h-full min-h-0 min-w-0" />
+      <varynth-token-inspector slot="end" class="block h-full min-h-0 min-w-0" />
+    </mosaik-split>
+  } @else {
+    <section
+      class="mx-auto flex w-full max-w-[calc(var(--mosaik-layout-space)*200)] flex-col gap-3 p-4"
+    >
+      <varynth-project-section-header class="contents" />
+      <varynth-workspace-status class="contents" />
+      <varynth-project-archived-notice class="contents" />
+      @switch (presenter.section()) {
+        @case ('overview') {
+          <varynth-project-overview class="contents" />
+        }
+        @case ('themes') {
+          <varynth-project-themes class="contents" />
+        }
+        @case ('components') {
+          <varynth-project-components class="contents" />
+        }
+        @case ('assets') {
+          <varynth-project-assets class="contents" />
+        }
+        @case ('documentation') {
+          <varynth-project-documentation class="contents" />
+        }
+        @case ('versions') {
+          <varynth-project-versions class="contents" />
+        }
+        @case ('import') {
+          <varynth-project-import class="contents" />
+        }
+        @case ('settings') {
+          <varynth-project-identity class="contents" />
+          <varynth-project-folder-card class="contents" />
+        }
+      }
+    </section>
+  }
+} @else {
+  <section class="p-4">
+    @if (presenter.error(); as error) {
+      <mosaik-error-state role="alert" [header]="presenter.loc.error" [content]="error">
+        <mosaik-button
+          slot="actions"
+          [label]="presenter.loc.refresh"
+          appearance="outline"
+          [isBusy]="presenter.busy()"
+          (click)="presenter.reloadCommand.execute()"
+        />
+      </mosaik-error-state>
+    } @else {
+      <mosaik-busy-state role="status" [header]="presenter.loc.loading" />
+    }
+  </section>
+}

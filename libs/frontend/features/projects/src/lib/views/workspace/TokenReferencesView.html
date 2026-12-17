@@ -1,0 +1,91 @@
+@if (presenter.token(); as token) {
+  <div class="mt-2 flex flex-col gap-1 pt-2">
+    @if (presenter.graph(); as graph) {
+      <h3 class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.referenceGraph }}
+      </h3>
+      <svg
+        class="h-28 w-full"
+        viewBox="0 0 320 220"
+        aria-hidden="true"
+        focusable="false"
+        data-mosaik-illustration="Noninteractive dependency graph of resolved token references"
+      >
+        @for (edge of graph.edges; track edge.key) {
+          <path
+            [attr.d]="edge.path"
+            fill="none"
+            stroke="var(--mosaik-scheme-middlelight)"
+            stroke-width="2"
+          />
+        }
+        @for (node of graph.nodes; track node.path) {
+          <g [attr.transform]="`translate(${node.x} ${node.y})`">
+            <rect
+              width="100"
+              height="28"
+              rx="4"
+              [attr.fill]="
+                node.selected ? 'var(--mosaik-scheme-highlight)' : 'var(--mosaik-scheme-background)'
+              "
+              stroke="var(--mosaik-scheme-highlight)"
+            />
+            <text x="5" y="18" fill="var(--mosaik-scheme-foreground)" font-size="9">
+              {{ node.label }}
+            </text>
+          </g>
+        }
+      </svg>
+      <p class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.graphHint }}
+      </p>
+      @if (graph.limited) {
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.graphLimited }}
+        </p>
+      }
+    }
+    <h3 class="[font:var(--mosaik-typography-caption)]">
+      {{ presenter.loc.references }}
+    </h3>
+    @for (reference of token.references; track reference) {
+      <mosaik-button
+        [label]="reference"
+        appearance="plain"
+        size="small"
+        (click)="presenter.followCommand.execute(reference)"
+      />
+    }
+    @if (!token.references.length) {
+      <p class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.noReferences }}
+      </p>
+    }
+    <h3 class="mt-1 [font:var(--mosaik-typography-caption)]">
+      {{ presenter.loc.referencedBy }}
+    </h3>
+    @for (dependent of presenter.referencedBy(); track dependent.id) {
+      <mosaik-button
+        [label]="dependent.path"
+        appearance="plain"
+        size="small"
+        (click)="presenter.selectCommand.execute(dependent.id)"
+      />
+    }
+  </div>
+
+  <mosaik-expander [header]="presenter.loc.sourceDefinition"
+    ><dl class="grid gap-1 p-1 [font:var(--mosaik-typography-caption)]">
+      <dt>{{ presenter.loc.source }}</dt>
+      <dd class="break-all">{{ token.sourcePath }}</dd>
+      <dt>{{ presenter.loc.raw }}</dt>
+      <dd>
+        <pre class="whitespace-pre-wrap break-all">{{ token.rawValue | valueText }}</pre>
+      </dd>
+      <dt>{{ presenter.loc.resolved }}</dt>
+      <dd>
+        <pre class="whitespace-pre-wrap break-all">{{ token.value | valueText }}</pre>
+      </dd>
+    </dl></mosaik-expander
+  >
+}

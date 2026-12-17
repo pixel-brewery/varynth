@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Varynth brings design tokens, theme contexts, components, assets and documentation into one local workspace for browser and desktop."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Varynth · A local workspace for design systems</title>
+    <link rel="icon" type="image/png" href="assets/varynth-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="page">
+      <header class="site-header">
+        <a class="brand" href="./">
+          <img src="assets/varynth-icon.png" alt="" width="40" height="40" />
+          <span>Varynth</span>
+        </a>
+        <a class="source-link" href="https://github.com/pixel-brewery/varynth"
+          >View on GitHub <span aria-hidden="true">↗</span></a
+        >
+      </header>
+      <main id="main">
+        <section class="hero" aria-labelledby="title">
+          <div class="hero-copy">
+            <h1 id="title">Designed to make systems make sense</h1>
+            <p class="lead">
+              Bring tokens, themes, components and documentation into one local workspace.
+              Understand the relationships, review the changes and keep the context.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="https://github.com/pixel-brewery/varynth#run-locally"
+                >Run it locally</a
+              >
+              <a
+                class="button"
+                href="https://github.com/pixel-brewery/varynth/blob/dev/docs/README.md"
+                >Read the docs</a
+              >
+            </div>
+            <p class="platforms">
+              In development: runs from source in the browser and as an Electron desktop app. No
+              installers are published yet.
+            </p>
+          </div>
+          <img
+            class="hero-art"
+            src="assets/hero.webp"
+            alt=""
+            width="2172"
+            height="724"
+            fetchpriority="high"
+          />
+        </section>
+        <section class="section" aria-labelledby="features">
+          <h2 id="features">From import to reviewed change</h2>
+          <div class="cards">
+            <article class="card">
+              <h3>Import with review</h3>
+              <p>
+                Read DTCG, Tokens Studio, Claude Design and Mosaik sources. Inspect mappings,
+                diagnostics and losses before anything is saved.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Understand the system</h3>
+              <p>
+                Follow aliases to resolved values, compare theme contexts and browse components with
+                their token bindings, assets and guidelines.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Keep the context</h3>
+              <p>
+                Save revisions, review differences and export a project ZIP that keeps original
+                sources and assets.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section class="section" aria-labelledby="local">
+          <h2 id="local">Local first, no product account</h2>
+          <p>
+            Browser and desktop share one local backend with an embedded database, so saved projects
+            survive restarts without a separate database server. Assistance and plugins stay
+            optional and always start from an explicit action.
+          </p>
+          <p>
+            Installing from source needs Node.js and a GitHub token for the public
+            <code>@pixel-brewery</code> packages on GitHub Packages. The
+            <a href="https://github.com/pixel-brewery/varynth#run-locally">setup guide</a> lists the
+            steps.
+          </p>
+          <pre><code>yarn install:authenticated
+yarn start</code></pre>
+        </section>
+      </main>
+      <footer class="site-footer">
+        <a href="https://github.com/pixel-brewery">Pixel Brewery</a>
+        <a href="https://github.com/pixel-brewery/varynth/blob/dev/docs/README.md">Documentation</a>
+        <a href="https://github.com/pixel-brewery/varynth/blob/dev/LICENSE">MIT license</a>
+      </footer>
+    </div>
+  </body>
+</html>

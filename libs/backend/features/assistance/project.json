@@ -1,0 +1,26 @@
+{
+  "name": "backend-assistance",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/features/assistance/src",
+  "projectType": "library",
+  "tags": ["scope:backend", "type:feature"],
+  "implicitDependencies": ["backend-projects"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "tsc --noEmit -p libs/backend/features/assistance/tsconfig.lib.json",
+          "tsc --noEmit -p libs/backend/features/assistance/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config libs/backend/features/assistance/vitest.config.mts"
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@varynth/backend-database": ["libs/backend/database/src/index.ts"],
+      "@varynth/backend-runtime": ["libs/backend/runtime/src/index.ts"],
+      "@varynth/backend-runtime/host": ["libs/backend/runtime/src/host/index.ts"],
+      "@varynth/backend-runtime/host-client": ["libs/backend/runtime/src/host-client/index.ts"],
+      "@varynth/backend-projects": ["libs/backend/features/projects/src/index.ts"],
+      "@varynth/backend-core": ["libs/backend/core/src/index.ts"],
+      "@varynth/frontend-core": ["libs/frontend/core/src/index.ts"],
+      "@varynth/frontend-shell": ["libs/frontend/shell/src/index.ts"],
+      "@varynth/frontend-projects": ["libs/frontend/features/projects/src/index.ts"],
+      "@varynth/backend-assistance": ["libs/backend/features/assistance/src/index.ts"],
+      "@varynth/frontend-assistance": ["libs/frontend/features/assistance/src/index.ts"],
+      "@varynth/backend-plugins": ["libs/backend/features/plugins/src/index.ts"],
+      "@varynth/frontend-plugins": ["libs/frontend/features/plugins/src/index.ts"]
+    },
+    "rootDir": "."
+  }
+}

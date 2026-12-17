@@ -1,0 +1,235 @@
+{
+  "format": "varynth-figma-transfer",
+  "version": 1,
+  "source": {
+    "fileName": "Controlled Orbit fixture",
+    "pageId": "page-fixture",
+    "pageName": "Components",
+    "exportedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "contexts": [
+    {
+      "id": "light",
+      "label": "Light",
+      "modes": {
+        "brand": "brand-light",
+        "base": "base-mode"
+      }
+    },
+    {
+      "id": "dark",
+      "label": "Dark",
+      "modes": {
+        "brand": "brand-dark",
+        "base": "base-mode"
+      }
+    }
+  ],
+  "collections": [
+    {
+      "id": "brand",
+      "name": "Brand",
+      "key": "fixture-brand",
+      "defaultModeId": "brand-light",
+      "modes": [
+        {
+          "id": "brand-light",
+          "name": "Light"
+        },
+        {
+          "id": "brand-dark",
+          "name": "Dark"
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "name": "Base",
+      "key": "fixture-base",
+      "defaultModeId": "base-mode",
+      "modes": [
+        {
+          "id": "base-mode",
+          "name": "Base"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "primary",
+      "name": "Color/Primary",
+      "collectionId": "brand",
+      "resolvedType": "COLOR",
+      "description": "Color/Primary",
+      "valuesByMode": {
+        "brand-light": {
+          "r": 1,
+          "g": 0.2,
+          "b": 0.1,
+          "a": 1
+        },
+        "brand-dark": {
+          "r": 0.2,
+          "g": 0.4,
+          "b": 1,
+          "a": 0.8
+        }
+      },
+      "key": "fixture-primary",
+      "scopes": ["ALL_SCOPES"],
+      "codeSyntax": {
+        "WEB": "Color/Primary"
+      },
+      "hiddenFromPublishing": false
+    },
+    {
+      "id": "semantic",
+      "name": "Color/Action",
+      "collectionId": "brand",
+      "resolvedType": "COLOR",
+      "description": "Color/Action",
+      "valuesByMode": {
+        "brand-light": {
+          "type": "VARIABLE_ALIAS",
+          "id": "primary"
+        },
+        "brand-dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "primary"
+        }
+      },
+      "key": "fixture-semantic",
+      "scopes": ["ALL_SCOPES"],
+      "codeSyntax": {
+        "WEB": "Color/Action"
+      },
+      "hiddenFromPublishing": false
+    },
+    {
+      "id": "space",
+      "name": "Spacing/Control",
+      "collectionId": "base",
+      "resolvedType": "FLOAT",
+      "description": "Spacing/Control",
+      "valuesByMode": {
+        "base-mode": 8
+      },
+      "key": "fixture-space",
+      "scopes": ["ALL_SCOPES"],
+      "codeSyntax": {
+        "WEB": "Spacing/Control"
+      },
+      "hiddenFromPublishing": false
+    },
+    {
+      "id": "label",
+      "name": "Copy/Label",
+      "collectionId": "brand",
+      "resolvedType": "STRING",
+      "description": "Copy/Label",
+      "valuesByMode": {
+        "brand-light": "Continue",
+        "brand-dark": "Continue"
+      },
+      "key": "fixture-label",
+      "scopes": ["ALL_SCOPES"],
+      "codeSyntax": {
+        "WEB": "Copy/Label"
+      },
+      "hiddenFromPublishing": false
+    }
+  ],
+  "styles": [
+    {
+      "id": "style-paint",
+      "name": "Action paint",
+      "type": "PAINT",
+      "description": "Fixture bound paint",
+      "value": {
+        "paints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.1
+            },
+            "opacity": 1,
+            "boundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "semantic"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "style-text",
+      "name": "Body",
+      "type": "TEXT",
+      "description": "Fixture typography remains raw",
+      "value": {
+        "fontName": {
+          "family": "Inter",
+          "style": "Regular"
+        },
+        "fontSize": 14,
+        "lineHeight": {
+          "unit": "AUTO"
+        }
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "button",
+      "name": "Button",
+      "type": "COMPONENT",
+      "description": "Controlled component metadata",
+      "properties": {
+        "componentPropertyDefinitions": {
+          "Label": {
+            "type": "TEXT",
+            "defaultValue": "Continue"
+          }
+        },
+        "variantProperties": {
+          "Size": "Medium"
+        }
+      },
+      "bindings": [
+        {
+          "nodeId": "button",
+          "property": "paddingLeft",
+          "variableId": "space"
+        },
+        {
+          "nodeId": "button",
+          "property": "fills.0",
+          "variableId": "semantic"
+        }
+      ],
+      "previewPath": "assets/previews/component_1.png"
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/previews/component_1.png",
+      "mediaType": "image/png",
+      "byteLength": 68
+    }
+  ],
+  "diagnostics": [],
+  "extensions": {
+    "fixture": true,
+    "example.vendor": {
+      "unknown": ["keep", 17, null]
+    }
+  },
+  "futurePackageField": {
+    "preserveMe": true
+  }
+}

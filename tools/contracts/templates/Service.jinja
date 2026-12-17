@@ -1,0 +1,72 @@
+{% set class_name = (service.type_name ~ "ApiClient") | ts_identifier -%}
+{% set root_token = class_name | upper ~ "_ROOT" -%}
+{% set has_query = service.operations | selectattr("query_parameters") | list -%}
+import { HttpClient{% if has_query %}, HttpParams{% endif %} } from '@angular/common/http';
+import { inject, Injectable, InjectionToken, type Provider } from '@angular/core';
+import { catchError, map, type Observable } from 'rxjs';
+import { toApiFailure, type IApiResult } from '@varynth/frontend-core';
+{% for dependency in service.imports -%}
+import type { {{ dependency.name }} } from '../models/{{ dependency.name }}';
+{% endfor %}
+const {{ root_token }} = new InjectionToken<string>('{{ root_token }}');
+
+/** Feature-owned generated HTTP transport. */
+@Injectable()
+export class {{ class_name }} {
+  private readonly _http = inject(HttpClient);
+  private readonly _root = inject({{ root_token }});
+{% for operation in service.operations %}
+{% if operation.header_parameters -%}
+{{ fail(operation.raw_id ~ " needs a transport for header parameters.") }}
+{% endif -%}
+{% for variant in operation.variants -%}
+{% set response = variant.response -%}
+{% set body = variant.request_body -%}
+{% set kind = response.kind if response else "empty" -%}
+{% if kind not in ["json", "blob", "text", "empty"] -%}
+{{ fail(operation.raw_id ~ " needs a transport for " ~ kind ~ " responses.") }}
+{% endif -%}
+{% set result = response.type if kind != "empty" else "void" -%}
+{{ "  public " }}{{ variant.name | ts_identifier }}(
+{%- if operation.parameters or body %}params: {
+{%- for parameter in operation.parameters %} {{ parameter.variable }}{% if parameter.optional %}?{% endif %}: {{ parameter.type }};{% endfor -%}
+{%- if body %} body{% if operation.body_optional %}?{% endif %}: {{ body.type }};{% endif %} }{% endif -%}
+): Observable<IApiResult<{{ result }}>> {
+    const path = `{{ operation.path_expression }}`;
+{% if operation.query_parameters -%}
+{{ "    " }}const query = new HttpParams({
+      fromObject: Object.fromEntries(
+        Object.entries({
+{% for parameter in operation.parameters if parameter.location == "query" -%}
+{{ "          " }}{{ parameter.name | ts_string }}: params.{{ parameter.variable }},
+{% endfor -%}
+{{ "        })" }}
+          .filter(([, value]) => value !== undefined && value !== null)
+          .map(([name, value]) => [name, String(value)]),
+      ),
+    });
+{% endif -%}
+{{ "    " }}return this._http.request{% if kind == "json" %}<{ data: {{ result }} }>{% endif %}('{{ operation.method | lower }}', this._root + path, {
+      responseType: '{{ "json" if kind == "empty" else kind }}',
+{% if response and response.media_type -%}
+{{ "      " }}headers: { Accept: {{ response.media_type | ts_string }} },
+{% endif -%}
+{% if operation.query_parameters -%}
+{{ "      " }}params: query,
+{% endif -%}
+{% if body -%}
+{{ "      " }}body: params.body,
+{% endif -%}
+{{ "    " }}}).pipe(
+      map({{ "()" if kind == "empty" else "(response)" }} => ({ success: true as const, data: {{ "response.data" if kind == "json" else "undefined" if kind == "empty" else "response" }}, status: {{ response.status if response else operation.success_status or 200 }} })),
+      catchError(toApiFailure),
+    );
+  }
+{% endfor -%}
+{% endfor -%}
+}
+
+/** Registers this transport only through its feature composition. */
+export function provide{{ class_name }}(apiRoot: string): Provider[] {
+  return [{ provide: {{ root_token }}, useValue: apiRoot }, {{ class_name }}];
+}

@@ -1,0 +1,42 @@
+<varynth-revision-proposal class="contents" />
+<div
+  class="grid min-w-0 items-start gap-3 lg:grid-cols-[calc(var(--mosaik-layout-space)*25)_minmax(0,1fr)]"
+>
+  <nav class="flex min-w-0 flex-col gap-2" [attr.aria-label]="presenter.loc.versions">
+    <mosaik-menu>
+      @for (revision of presenter.revisions(); track revision.id) {
+        <mosaik-menu-item
+          [label]="revision.label || `${presenter.loc.revision} ${revision.number}`"
+          icon="restore"
+          size="small"
+          [isActive]="presenter.inspectedNumber() === revision.number"
+          (click)="presenter.inspectCommand.execute(revision.number)"
+        >
+          @if (revision.number === presenter.currentRevision()) {
+            <mosaik-icon icon="checkmark" slot="end" />
+          }
+        </mosaik-menu-item>
+      }
+    </mosaik-menu>
+    @if (presenter.moreCommand.canExecute()) {
+      <mosaik-button
+        size="small"
+        [label]="presenter.loc.moreVersions"
+        appearance="plain"
+        (click)="presenter.moreCommand.execute()"
+      />
+    }
+    <p class="[font:var(--mosaik-typography-caption)]">{{ presenter.loc.historyHint }}</p>
+    <mosaik-button
+      size="small"
+      [label]="presenter.loc.export"
+      icon="download"
+      appearance="outline"
+      (click)="presenter.exportCommand.execute(undefined)"
+    />
+  </nav>
+  <div class="flex min-w-0 flex-col gap-3">
+    <varynth-revision-preview class="contents" />
+    <varynth-revision-checkpoint class="contents" />
+  </div>
+</div>

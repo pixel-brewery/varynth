@@ -1,0 +1,74 @@
+<mosaik-card class="block min-w-0">
+  <mosaik-card-content>
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <mosaik-icon icon="sparkle" />
+        <div class="min-w-0 flex-1">
+          <h2>{{ presenter.loc.composeHeading }}</h2>
+          <p class="supporting-copy mt-1">
+            {{ presenter.context()?.name ?? presenter.loc.composeEmpty }}
+          </p>
+        </div>
+        @if (presenter.context()) {
+          <mosaik-badge [label]="presenter.contextBadge()" appearance="soft" variant="neutral" />
+        }
+      </div>
+      @if (presenter.context()) {
+        <mosaik-expander [header]="presenter.loc.contextInspect" icon="code">
+          <div class="flex min-w-0 flex-col gap-2">
+            <p class="product-copy">{{ presenter.loc.contextEditorHint }}</p>
+            <mosaik-textbox
+              [label]="presenter.loc.draftJson"
+              [multiline]="true"
+              [multilineRows]="12"
+              [multilineMaxRows]="22"
+              [readonly]="presenter.busy()"
+              [formField]="presenter.form.documentText"
+            />
+            <p class="supporting-copy">{{ presenter.loc.draftJsonHint }}</p>
+          </div>
+        </mosaik-expander>
+      }
+      <mosaik-textbox
+        [label]="presenter.loc.prompt"
+        [placeholder]="presenter.loc.promptPlaceholder"
+        [multiline]="true"
+        [multilineRows]="4"
+        [readonly]="presenter.busy()"
+        [formField]="presenter.form.prompt"
+      />
+    </div>
+  </mosaik-card-content>
+  <mosaik-card-footer>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="supporting-copy request-note">{{ presenter.loc.requestScope }}</p>
+      <div class="flex flex-wrap gap-1">
+        <mosaik-button
+          [label]="presenter.loc.explain"
+          appearance="plain"
+          [disabled]="!presenter.explainCommand.canExecute()"
+          [isBusy]="presenter.explainCommand.isExecuting()"
+          (click)="presenter.explainCommand.execute()"
+        />
+        <mosaik-button
+          [label]="presenter.loc.propose"
+          icon="sparkle"
+          variant="primary"
+          [appearance]="presenter.proposeAppearance()"
+          [disabled]="!presenter.proposeCommand.canExecute()"
+          [isBusy]="presenter.proposeCommand.isExecuting()"
+          (click)="presenter.proposeCommand.execute()"
+        />
+        @if (presenter.busy()) {
+          <mosaik-button
+            [label]="presenter.loc.cancelRequest"
+            appearance="plain"
+            [disabled]="!presenter.cancelCommand.canExecute()"
+            [isBusy]="presenter.cancelCommand.isExecuting()"
+            (click)="presenter.cancelCommand.execute()"
+          />
+        }
+      </div>
+    </div>
+  </mosaik-card-footer>
+</mosaik-card>

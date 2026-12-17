@@ -1,0 +1,6 @@
+{
+  "name": "Varynth UI on Mosaik Soho",
+  "description": "Varynth UI foundations. This generated file documents the effective Mosaik Soho light-mode values; the design prototype supports both light and dark modes.",
+  "base": "soho",
+  "overrides": { "kind": "none" }
+}

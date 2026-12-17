@@ -1,0 +1,90 @@
+@if (presenter.error(); as error) {
+  <mosaik-message role="alert" variant="danger" [header]="presenter.loc.error" [content]="error" />
+}
+<div class="creation-grid grid items-start gap-3">
+  <div class="flex min-w-0 flex-col gap-3">
+    <mosaik-card appearance="outline" class="min-w-0">
+      <mosaik-card-header>
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.projectIdentity }}
+        </h2>
+      </mosaik-card-header>
+      <mosaik-card-content>
+        <div class="flex min-w-0 flex-col gap-2">
+          <mosaik-textbox
+            [label]="presenter.loc.name"
+            [placeholder]="presenter.loc.nameHint"
+            [formField]="presenter.createForm.name"
+            (keydown.enter)="presenter.create.execute()"
+          />
+          <mosaik-textbox
+            [label]="presenter.loc.namespace"
+            [placeholder]="presenter.loc.namespaceHint"
+            [formField]="presenter.createForm.namespace"
+            (keydown.enter)="presenter.create.execute()"
+          />
+          <p class="[font:var(--mosaik-typography-caption)]">
+            {{ presenter.loc.requiredHint }}
+          </p>
+        </div>
+      </mosaik-card-content>
+    </mosaik-card>
+
+    <mosaik-card appearance="outline" class="min-w-0">
+      <mosaik-card-header>
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.startingContexts }}
+        </h2>
+      </mosaik-card-header>
+      <mosaik-card-content>
+        <div class="flex min-w-0 flex-col gap-2">
+          <p class="[font:var(--mosaik-typography-body2)]">
+            {{ presenter.loc.startingContextsHint }}
+          </p>
+          <div class="flex flex-wrap gap-1">
+            <mosaik-badge [label]="presenter.loc.light" appearance="soft" />
+            <mosaik-badge [label]="presenter.loc.dark" appearance="soft" />
+          </div>
+          <p class="[font:var(--mosaik-typography-caption)]">{{ presenter.loc.localStart }}</p>
+        </div>
+      </mosaik-card-content>
+      <mosaik-card-actions>
+        <mosaik-button
+          [label]="presenter.loc.createProject"
+          variant="primary"
+          appearance="solid"
+          [disabled]="!presenter.create.canExecute()"
+          [isBusy]="presenter.create.isExecuting()"
+          (click)="presenter.create.execute()"
+        />
+      </mosaik-card-actions>
+    </mosaik-card>
+  </div>
+
+  <mosaik-card appearance="soft" variant="neutral" class="min-w-0">
+    <mosaik-card-header>
+      <p class="[font:var(--mosaik-typography-overline)]">
+        {{ presenter.loc.yourStartingPoint }}
+      </p>
+      <h2 class="[font:var(--mosaik-typography-headline5)]">
+        {{ presenter.loc.systemGrowsTogether }}
+      </h2>
+    </mosaik-card-header>
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-1 [font:var(--mosaik-typography-body2)]">
+        <p class="flex items-center gap-1">
+          <mosaik-icon icon="stop" size="small" />{{ presenter.loc.tokensAndRelations }}
+        </p>
+        <p class="flex items-center gap-1">
+          <mosaik-icon icon="choose-columns" size="small" />{{ presenter.loc.componentsAndStates }}
+        </p>
+        <p class="flex items-center gap-1">
+          <mosaik-icon icon="code" size="small" />{{ presenter.loc.docsAndSources }}
+        </p>
+        <p class="mt-1 [font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.createEmptyHint }}
+        </p>
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+</div>

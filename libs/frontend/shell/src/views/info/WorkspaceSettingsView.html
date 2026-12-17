@@ -1,0 +1,162 @@
+<header class="flex flex-wrap items-start justify-between gap-3">
+  <div class="flex min-w-0 flex-col gap-1">
+    <p class="[font:var(--mosaik-typography-overline)]">
+      {{ presenter.copy.eyebrow }}
+    </p>
+    <h1 class="[font:var(--mosaik-typography-headline3)]">{{ presenter.copy.title }}.</h1>
+    <p class="[font:var(--mosaik-typography-body2)]">
+      {{ presenter.copy.description }}
+    </p>
+  </div>
+  <mosaik-button
+    variant="primary"
+    appearance="solid"
+    [label]="presenter.loc.save"
+    [disabled]="!presenter.saveCommand.canExecute()"
+    (click)="presenter.saveCommand.execute()"
+  />
+</header>
+@if (presenter.saved()) {
+  <mosaik-message
+    role="status"
+    [header]="presenter.loc.saved"
+    [content]="presenter.loc.savedBody"
+    variant="success"
+  />
+}
+<div class="settings-columns grid items-start gap-3">
+  <div class="flex min-w-0 flex-col gap-3">
+    <mosaik-card appearance="outline" class="min-w-0">
+      <mosaik-card-header>
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.workspace }}
+        </h2>
+      </mosaik-card-header>
+      <mosaik-card-content>
+        <div class="flex min-w-0 flex-col gap-2">
+          <mosaik-textbox [label]="presenter.loc.workspaceName" [formField]="presenter.form.name" />
+          <mosaik-textbox
+            [label]="presenter.loc.activeProject"
+            [value]="presenter.selected()?.name ?? presenter.loc.noProject"
+            [readonly]="true"
+          />
+          <p class="[font:var(--mosaik-typography-caption)]">
+            {{ presenter.loc.workspaceHint }}
+          </p>
+        </div>
+      </mosaik-card-content>
+    </mosaik-card>
+
+    <mosaik-card appearance="outline" class="min-w-0">
+      <mosaik-card-header>
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.appearance }}
+        </h2>
+        <mosaik-badge slot="suffix" [label]="presenter.loc.appearanceScope" />
+      </mosaik-card-header>
+      <mosaik-card-content>
+        <div class="flex min-w-0 flex-col gap-2">
+          <dl class="m-0 flex flex-wrap items-baseline gap-1 [font:var(--mosaik-typography-body2)]">
+            <dt>{{ presenter.loc.currentSurface }}</dt>
+            <dd class="m-0">
+              {{ presenter.surface === 'Desktop' ? presenter.loc.desktop : presenter.loc.web }}
+            </dd>
+          </dl>
+          <p class="[font:var(--mosaik-typography-body2)]">
+            {{ presenter.loc.appearanceBody }}
+          </p>
+          <p class="[font:var(--mosaik-typography-caption)]">
+            {{ presenter.loc.modeHint }}
+          </p>
+        </div>
+      </mosaik-card-content>
+      <mosaik-card-actions>
+        <mosaik-button
+          [label]="presenter.loc.toggleMode"
+          [icon]="presenter.mode() === 'light' ? 'moon' : 'sun'"
+          appearance="outline"
+          variant="neutral"
+          (click)="presenter.toggleModeCommand.execute()"
+        />
+      </mosaik-card-actions>
+    </mosaik-card>
+
+    <mosaik-card appearance="outline" class="min-w-0">
+      <mosaik-card-header>
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.behavior }}
+        </h2>
+      </mosaik-card-header>
+      <mosaik-card-content>
+        <dl class="m-0 grid gap-2 [font:var(--mosaik-typography-body2)]">
+          <div class="grid grid-cols-2 gap-1">
+            <dt>{{ presenter.loc.import }}</dt>
+            <dd class="m-0">{{ presenter.loc.preview }}</dd>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <dt>{{ presenter.loc.suggestions }}</dt>
+            <dd class="m-0">{{ presenter.loc.confirm }}</dd>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <dt>{{ presenter.loc.plugins }}</dt>
+            <dd class="m-0">{{ presenter.loc.permissions }}</dd>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <dt>{{ presenter.loc.sources }}</dt>
+            <dd class="m-0">{{ presenter.loc.preserve }}</dd>
+          </div>
+        </dl>
+      </mosaik-card-content>
+    </mosaik-card>
+  </div>
+
+  <div class="flex min-w-0 flex-col gap-3">
+    <mosaik-card appearance="outline" class="min-w-0">
+      <mosaik-card-header>
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.collaboration }}
+        </h2>
+        <mosaik-badge slot="suffix" [label]="presenter.loc.local" />
+      </mosaik-card-header>
+      <mosaik-card-content [text]="presenter.loc.collaborationBody" />
+      <mosaik-card-actions>
+        <mosaik-button
+          [label]="presenter.loc.accountOpen"
+          icon="arrow-right"
+          appearance="outline"
+          variant="neutral"
+          (click)="presenter.navigateCommand.execute('/account')"
+        />
+      </mosaik-card-actions>
+    </mosaik-card>
+
+    <mosaik-card appearance="outline" class="min-w-0">
+      <mosaik-card-header>
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.access }}
+        </h2>
+      </mosaik-card-header>
+      <mosaik-card-content>
+        <div class="flex min-w-0 flex-col gap-2">
+          <p class="[font:var(--mosaik-typography-body2)]">
+            {{ presenter.loc.accessBody }}
+          </p>
+          <dl class="m-0 grid gap-1 [font:var(--mosaik-typography-caption)]">
+            <div class="grid grid-cols-2 gap-1">
+              <dt>{{ presenter.loc.storage }}</dt>
+              <dd class="m-0">{{ presenter.loc.storageValue }}</dd>
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <dt>{{ presenter.loc.browserAccess }}</dt>
+              <dd class="m-0">{{ presenter.loc.browserAccessValue }}</dd>
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <dt>{{ presenter.loc.execution }}</dt>
+              <dd class="m-0">{{ presenter.loc.executionValue }}</dd>
+            </div>
+          </dl>
+        </div>
+      </mosaik-card-content>
+    </mosaik-card>
+  </div>
+</div>

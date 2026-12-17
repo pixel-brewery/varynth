@@ -1,0 +1,131 @@
+<section class="product-page mx-auto flex w-full flex-col gap-3 p-3 md:p-4">
+  <header class="product-heading flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0"><p class="eyebrow">{{ presenter.loc.assistant }}</p><h1>{{ presenter.loc.assistantLead }}</h1><p class="heading-copy">{{ presenter.loc.assistantHint }}</p></div>
+    <mosaik-button [label]="presenter.loc.configureConnections" icon="link" appearance="outline" (click)="presenter.openConnections.execute()" />
+  </header>
+  @if (presenter.error(); as error) { <mosaik-message variant="danger" [header]="presenter.loc.error" [content]="error" /> }
+  @if (presenter.notice(); as notice) { <mosaik-message variant="info" [content]="notice" /> }
+  <div class="assistant-layout grid min-w-0 items-start gap-3">
+    <div class="product-stack flex min-w-0 flex-col gap-3">
+      <mosaik-card class="product-card block min-w-0">
+        <mosaik-card-content>
+          <div class="card-body flex min-w-0 flex-col gap-3">
+            <div class="assistant-intro flex flex-wrap items-center gap-1.5">
+              <mosaik-icon icon="sparkle" />
+              <div class="min-w-0 flex-1"><h2>{{ presenter.loc.composeHeading }}</h2><p class="supporting-copy mt-1">{{ presenter.context()?.name ?? presenter.loc.composeEmpty }}</p></div>
+              @if (presenter.context()) { <mosaik-badge [label]="presenter.editedJson() ? presenter.loc.localContext : presenter.context()?.source === 'working-copy' ? presenter.loc.currentDraft : presenter.loc.savedContext" appearance="soft" variant="neutral" /> }
+            </div>
+            <mosaik-textbox [label]="presenter.loc.prompt" [placeholder]="presenter.loc.promptPlaceholder" [multiline]="true" [multilineRows]="4" [readonly]="presenter.busy()" [formField]="presenter.form.prompt" />
+            <footer class="card-footer flex flex-wrap items-center justify-between gap-2">
+              <p class="supporting-copy request-note">{{ presenter.loc.requestScope }}</p>
+              <div class="flex flex-wrap gap-1">
+                <mosaik-button [label]="presenter.loc.explain" appearance="plain" [disabled]="!presenter.explainCommand.canExecute()" [isBusy]="presenter.explainCommand.executing()" (click)="presenter.explainCommand.execute()" />
+                <mosaik-button [label]="presenter.loc.propose" icon="sparkle" variant="primary" [appearance]="presenter.result()?.response?.proposal ? 'outline' : 'solid'" [disabled]="!presenter.proposeCommand.canExecute()" [isBusy]="presenter.proposeCommand.executing()" (click)="presenter.proposeCommand.execute()" />
+                @if (presenter.busy()) { <mosaik-button [label]="presenter.loc.cancelRequest" appearance="plain" [disabled]="!presenter.cancelCommand.canExecute()" [isBusy]="presenter.cancelCommand.executing()" (click)="presenter.cancelCommand.execute()" /> }
+              </div>
+            </footer>
+            @if (presenter.busy()) { <p class="supporting-copy" role="status">{{ presenter.loc.requesting }}</p> }
+          </div>
+        </mosaik-card-content>
+      </mosaik-card>
+
+      @if (presenter.result(); as result) {
+        <mosaik-card class="product-card block min-w-0">
+          <mosaik-card-content>
+            <div class="card-body flex min-w-0 flex-col gap-2" aria-live="polite">
+              <div class="flex flex-wrap items-center justify-between gap-1"><h2>{{ result.response.proposal ? presenter.loc.proposal : presenter.loc.result }}</h2><mosaik-badge [label]="presenter.loc.transient" variant="warning" appearance="soft" /></div>
+              <p class="answer-copy product-copy">{{ result.response.explanation }}</p>
+              @if (presenter.resultStale()) { <mosaik-message variant="warning" [header]="presenter.loc.resultStale" [content]="presenter.loc.resultStaleHint" /> }
+              @if (result.response.proposal) {
+                <h3 class="mt-1">{{ presenter.loc.reviewChanges }}</h3>
+                @if (!presenter.differences().length) { <p class="product-copy">{{ presenter.loc.noChanges }}</p> }
+                <ol class="difference-list flex min-w-0 flex-col gap-2">
+                  @for (difference of presenter.differences(); track difference.path) {
+                    <li class="difference-item flex min-w-0 flex-col gap-1">
+                      <code class="difference-path">{{ difference.path }}</code>
+                      <div class="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-2">
+                        <div class="min-w-0"><p class="supporting-copy">{{ presenter.loc.before }}</p><pre class="diff-value">{{ difference.before | valueText }}</pre></div>
+                        <div class="min-w-0"><p class="supporting-copy">{{ presenter.loc.after }}</p><pre class="diff-value">{{ difference.after | valueText }}</pre></div>
+                      </div>
+                    </li>
+                  }
+                </ol>
+                <p class="supporting-copy">{{ presenter.loc.diffLimit }}</p>
+                <footer class="card-footer flex flex-wrap items-center justify-between gap-2"><p class="supporting-copy request-note">{{ presenter.loc.reviewHint }}</p><mosaik-button [label]="presenter.loc.reviewAndSave" icon="arrow-right" variant="primary" appearance="solid" [disabled]="!presenter.reviewCommand.canExecute()" (click)="presenter.reviewCommand.execute()" /></footer>
+              }
+              <p class="supporting-copy">{{ presenter.loc.answerHint }}</p>
+            </div>
+          </mosaik-card-content>
+        </mosaik-card>
+      } @else {
+        <mosaik-card class="product-card block min-w-0">
+          <mosaik-card-content>
+            <div class="card-body">
+              <h2>{{ presenter.loc.processHeading }}</h2>
+              <ol class="assistant-process grid grid-cols-3 gap-2">
+                <li><strong>01</strong><span>{{ presenter.loc.processContext }}</span></li>
+                <li><strong>02</strong><span>{{ presenter.loc.processReview }}</span></li>
+                <li><strong>03</strong><span>{{ presenter.loc.processConfirm }}</span></li>
+              </ol>
+              <p class="product-copy">{{ presenter.loc.processHint }}</p>
+            </div>
+          </mosaik-card-content>
+        </mosaik-card>
+      }
+
+      @if (presenter.showContext() && presenter.context()) {
+        <mosaik-card id="assistant-context-editor" class="product-card block min-w-0">
+          <mosaik-card-content>
+            <div class="card-body flex min-w-0 flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-1"><div><p class="eyebrow">{{ presenter.loc.context }}</p><h2>{{ presenter.loc.contextEditor }}</h2></div><mosaik-button [label]="presenter.loc.contextClose" appearance="plain" (click)="presenter.toggleContext.execute()" /></div>
+              <p class="product-copy">{{ presenter.loc.contextEditorHint }}</p>
+              <mosaik-textbox [label]="presenter.loc.draftJson" [multiline]="true" [multilineRows]="12" [multilineMaxRows]="22" [readonly]="presenter.busy()" [formField]="presenter.form.documentText" />
+              <p class="supporting-copy">{{ presenter.loc.draftJsonHint }}</p>
+            </div>
+          </mosaik-card-content>
+        </mosaik-card>
+      }
+    </div>
+
+    <aside class="context-sidebar min-w-0" [attr.aria-label]="presenter.loc.activeContext">
+      <mosaik-card class="product-card block min-w-0">
+        <mosaik-card-content>
+          <div class="card-body flex min-w-0 flex-col gap-2">
+            <div><p class="eyebrow">{{ presenter.loc.activeContext }}</p><h2>{{ presenter.context()?.name ?? presenter.loc.contextEmpty }}</h2></div>
+            @if (presenter.contextSummary(); as summary) {
+              <div class="context-chips flex flex-wrap gap-1"><mosaik-badge [label]="summary.tokenSets + ' ' + presenter.loc.tokenSets" appearance="soft" /><mosaik-badge [label]="summary.components + ' ' + presenter.loc.components" appearance="soft" /><mosaik-badge [label]="summary.documents + ' ' + presenter.loc.documents" appearance="soft" /></div>
+            }
+            <mosaik-select [label]="presenter.loc.project" [placeholder]="presenter.loc.noSelection" [formField]="presenter.form.projectId" [disabled]="presenter.busy()">
+              @for (project of presenter.projects(); track project.id) { <mosaik-select-item [value]="project.id" [label]="project.name" /> }
+            </mosaik-select>
+            @if (!presenter.projects().length && !presenter.reload.executing()) { <p class="supporting-copy">{{ presenter.loc.noProjectsHint }}</p><div><mosaik-button [label]="presenter.loc.openProjects" appearance="outline" (click)="presenter.openProjects.execute()" /></div> }
+            <div class="context-actions flex flex-col items-start gap-1">
+              <mosaik-button [label]="presenter.editedJson() ? presenter.loc.replaceWorking : presenter.loc.useWorkingCopy" appearance="outline" [disabled]="!presenter.useWorkingCommand.canExecute()" (click)="presenter.useWorkingCommand.execute()" />
+              <mosaik-button [label]="presenter.editedJson() ? presenter.loc.useSavedReplace : presenter.loc.useSaved" appearance="plain" [disabled]="!presenter.useSavedCommand.canExecute()" [isBusy]="presenter.useSavedCommand.executing()" (click)="presenter.useSavedCommand.execute()" />
+            </div>
+            @if (presenter.context(); as context) {
+              <div class="source-note"><mosaik-icon icon="link" /><div><p class="supporting-copy">{{ presenter.loc.revision }}</p><strong>{{ context.baseRevision }}</strong><p class="supporting-copy">{{ context.source === 'working-copy' ? presenter.loc.currentDraft : presenter.loc.savedContext }}</p></div></div>
+              @if (context.source === 'saved') { <p class="supporting-copy">{{ presenter.loc.savedExcludesDraft }}</p> }
+              <div class="context-actions"><mosaik-button [label]="presenter.showContext() ? presenter.loc.contextClose : presenter.loc.contextInspect" icon="code" appearance="plain" [attr.aria-expanded]="presenter.showContext()" aria-controls="assistant-context-editor" (click)="presenter.toggleContext.execute()" /></div>
+            } @else { <p class="supporting-copy">{{ presenter.loc.contextEmptyHint }}</p> }
+            @if (presenter.contextProjectMismatch()) { <mosaik-message variant="warning" [content]="presenter.loc.contextProjectMismatch" /> }
+            @if (presenter.contextChanged()) { <mosaik-message variant="warning" [content]="presenter.loc.contextChanged" /> }
+            @if (presenter.workingBlocked()) { <mosaik-message variant="warning" [content]="presenter.loc.workingBlocked" /> }
+            @if (presenter.invalidJson()) { <mosaik-message variant="warning" [content]="presenter.loc.invalidJson" /> }
+            @if (presenter.contextOverLimit()) { <mosaik-message variant="warning" [content]="presenter.loc.contextLimit" /> }
+            <section class="execution-section flex min-w-0 flex-col gap-2">
+              <h3>{{ presenter.loc.execution }}</h3>
+              <mosaik-select [label]="presenter.loc.provider" [placeholder]="presenter.loc.providerPlaceholder" [disabled]="presenter.busy()" [formField]="presenter.form.connectionId">
+                @for (connection of presenter.connectionOptions(); track connection.id) { <mosaik-select-item [value]="connection.id" [label]="connection.label + ' · ' + connection.stateLabel" [disabled]="!connection.explain && !connection.proposal" /> }
+              </mosaik-select>
+              @if (presenter.connectionMissing()) { <mosaik-message variant="info" [content]="presenter.loc.missingConnection" /> }
+              <mosaik-textbox [label]="presenter.loc.model" [placeholder]="presenter.loc.modelPlaceholder" [readonly]="presenter.busy()" [formField]="presenter.form.model" />
+              <p class="supporting-copy">{{ presenter.loc.modelHint }}</p>
+              <mosaik-button [label]="presenter.loc.refresh" appearance="plain" [isBusy]="presenter.reload.executing()" (click)="presenter.reload.execute()" />
+            </section>
+          </div>
+        </mosaik-card-content>
+      </mosaik-card>
+    </aside>
+  </div>
+</section>

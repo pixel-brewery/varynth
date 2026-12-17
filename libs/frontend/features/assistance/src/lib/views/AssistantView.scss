@@ -1,0 +1,10 @@
+@use './product-page';
+
+.assistant-layout {
+  grid-template-columns: minmax(0, 1fr) calc(var(--mosaik-layout-space) * 34);
+}
+@container (max-width: 850px) {
+  .assistant-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

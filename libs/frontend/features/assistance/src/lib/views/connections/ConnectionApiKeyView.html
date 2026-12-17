@@ -1,0 +1,30 @@
+<section class="flex min-w-0 flex-col gap-2">
+  <h3>{{ presenter.loc.accessHeading }}</h3>
+  <p class="product-copy">{{ presenter.loc.apiHint }}</p>
+  <mosaik-passwordbox
+    [label]="presenter.loc.keyLabel"
+    [placeholder]="presenter.loc.keyPlaceholder"
+    [autocomplete]="false"
+    [readonly]="presenter.busy()"
+    [formField]="presenter.keyForm.apiKey"
+    (keydown.enter)="presenter.connectCommand.execute()"
+  />
+  <p class="supporting-copy">{{ presenter.loc.apiVerificationHint }}</p>
+  <div class="flex flex-wrap gap-1">
+    <mosaik-button
+      [label]="presenter.loc.connect"
+      variant="primary"
+      appearance="solid"
+      [disabled]="!presenter.connectCommand.canExecute()"
+      [isBusy]="presenter.connectCommand.isExecuting()"
+      (click)="presenter.connectCommand.execute()"
+    />
+    <mosaik-button
+      [label]="presenter.loc.check"
+      appearance="plain"
+      [disabled]="!presenter.checkCommand.canExecute()"
+      [isBusy]="presenter.checkCommand.isExecuting()"
+      (click)="presenter.checkCommand.execute()"
+    />
+  </div>
+</section>

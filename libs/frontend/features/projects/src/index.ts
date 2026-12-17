@@ -1,0 +1,12 @@
+export { provideProjectsFeature } from './provideProjectsFeature';
+export { projectRoutes } from './projectRoutes';
+export { ProjectWorkspaceStore } from './lib/state/ProjectWorkspaceStore';
+export type { IProjectWorkingCopy } from './lib/models/IProjectWorkingCopy';
+export type { IProjectProposal } from './lib/models/IProjectProposal';
+export { ProjectsApiClient } from './api/services/ProjectsApiClient';
+export type { IDesignDocument } from './api/models/IDesignDocument';
+export type { IProjectSummaryResponse } from './api/models/IProjectSummaryResponse';
+export type { IProjectResponse } from './api/models/IProjectResponse';
+export { documentDifference } from './lib/formatting/documentDifference';
+export type { IDocumentDifference } from './lib/formatting/documentDifference';
+export { isProjectInvalidation } from './lib/events/isProjectInvalidation';

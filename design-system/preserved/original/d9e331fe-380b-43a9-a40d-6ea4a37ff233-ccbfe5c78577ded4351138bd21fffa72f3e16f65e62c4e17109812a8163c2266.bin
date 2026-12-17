@@ -1,0 +1,49 @@
+{
+    "name": "@pixel-brewery/mosaik-themes",
+    "version": "0.1.185",
+    "description": "Mosaik elements various themes.",
+    "license": "MIT",
+    "author": "Pixel Brewery (https://github.com/pixel-brewery)",
+    "main": "./index.cjs",
+    "module": "./index.js",
+    "typings": "./index.d.ts",
+    "types": "./index.d.ts",
+    "style": "./_index.scss",
+    "customElements": "./custom-elements.json",
+    "bin": {
+        "mosaik-design-md": "./bin/design-md.mjs"
+    },
+    "repository": {
+        "url": "git+ssh://git@github.com/RueDeRennes/mosaik.git"
+    },
+    "dependencies": {
+        "@pixel-brewery/mosaik-elements": "0.1.185",
+        "tslib": "2.8.1"
+    },
+    "peerDependencies": {
+        "@google/design.md": ">=0.4.0",
+        "chroma-js": ">=3.0.0",
+        "typescript": ">=5.0.0"
+    },
+    "peerDependenciesMeta": {
+        "@google/design.md": {
+            "optional": true
+        },
+        "typescript": {
+            "optional": true
+        }
+    },
+    "exports": {
+        ".": {
+            "types": "./index.d.ts",
+            "import": "./index.js",
+            "require": "./index.cjs"
+        },
+        "./scss": "./_index.scss",
+        "./tailwind/v4/cosmopolitan": "./tailwind/v4/presets/cosmopolitanTailwindPresets.css",
+        "./tailwind/v4/joy": "./tailwind/v4/presets/joyTailwindPresets.css",
+        "./tailwind/v4/memphis": "./tailwind/v4/presets/memphisTailwindPresets.css",
+        "./tailwind/v4/soho": "./tailwind/v4/presets/sohoTailwindPresets.css",
+        "./design-md": "./bin/design-md.mjs"
+    }
+}

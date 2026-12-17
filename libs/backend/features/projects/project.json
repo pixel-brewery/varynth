@@ -1,0 +1,28 @@
+{
+  "name": "backend-projects",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/features/projects/src",
+  "projectType": "library",
+  "tags": ["scope:backend", "type:feature"],
+  "implicitDependencies": ["backend-database"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["varynth-database:generate"],
+      "options": {
+        "commands": [
+          "tsc --noEmit -p libs/backend/features/projects/tsconfig.lib.json",
+          "tsc --noEmit -p libs/backend/features/projects/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["varynth-database:generate"],
+      "options": {
+        "command": "vitest run --config libs/backend/features/projects/vitest.config.mts"
+      }
+    }
+  }
+}

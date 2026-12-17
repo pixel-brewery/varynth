@@ -1,0 +1,5 @@
+@use '../product-copy';
+
+.request-note {
+  max-width: calc(var(--mosaik-layout-space) * 40);
+}

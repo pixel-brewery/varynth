@@ -1,0 +1,6 @@
+@use '../product-copy';
+
+.device-code {
+  font: var(--mosaik-typography-body1);
+  overflow-wrap: anywhere;
+}

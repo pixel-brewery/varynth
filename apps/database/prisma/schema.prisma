@@ -1,0 +1,15 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../../../libs/backend/database/src/.generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+// Archipel's public DatabaseService extends this default generated client.
+generator clientJs {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

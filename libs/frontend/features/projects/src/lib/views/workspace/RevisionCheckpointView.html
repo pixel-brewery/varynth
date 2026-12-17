@@ -1,0 +1,33 @@
+@if (presenter.open()) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content slot="content">
+      <div class="flex flex-col gap-2">
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.checkpoint }}
+        </h2>
+        <p class="[font:var(--mosaik-typography-body2)]">
+          {{ presenter.loc.checkpointHint }}
+        </p>
+        <mosaik-textbox
+          [label]="presenter.loc.checkpointMessage"
+          [formField]="presenter.form.message"
+        />
+        <mosaik-textbox
+          [label]="presenter.loc.checkpointLabel"
+          [formField]="presenter.form.label"
+        />
+      </div>
+    </mosaik-card-content>
+    <mosaik-card-actions slot="actions">
+      <mosaik-button
+        size="small"
+        [label]="presenter.loc.createCheckpoint"
+        [variant]="presenter.secondary() ? 'neutral' : 'primary'"
+        [appearance]="presenter.secondary() ? 'outline' : 'solid'"
+        [disabled]="!presenter.createCommand.canExecute()"
+        [isBusy]="presenter.createCommand.isExecuting()"
+        (click)="presenter.createCommand.execute()"
+      />
+    </mosaik-card-actions>
+  </mosaik-card>
+}

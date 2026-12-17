@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "files": {
+    "index.ts": "5a78c5db45e0fd02462690d7c89dbc5bf7bbeb339800a462d00931631565f05e",
+    "models/ICommitRevisionRequest.ts": "094e38de98f39854a75312c6e51c68e805b34cc946caa2c2ed0cc1575f900e68",
+    "models/ICreateProjectRequest.ts": "c41885510c6f22557391e13eeb6d03e84340e9ec6fe6062beaeb1158ff292fd1",
+    "models/IDeleteProjectResponse.ts": "a04fae60c27999ca386bea94ff06959c8e38895af5ed5714347778383f078acd",
+    "models/IDesignDocument.ts": "12d029a3e1dabb4bf2de64e7670410bb4289eb4f154e219c700654e4a1eb8f7c",
+    "models/IDuplicateProjectRequest.ts": "13a307b9441cd10fd65b284186f1cb27cf1441e958a5330c208495b441b67d58",
+    "models/IImportDiagnosticResponse.ts": "56b4e83478b40005ccaad93a422032de7fc157e67b2c06fbb186b7cfa556076c",
+    "models/IImportPreviewRequest.ts": "4d1ed91b170b15cd427baf7ffec806a0cd25ab10d6bfcc2030289cf030cc9c37",
+    "models/IImportPreviewResponse.ts": "18768372f3c3089956a28185df37218a5c8945596cfb5e3449259cbb09c89d10",
+    "models/IImportProjectRequest.ts": "2c7c4f3d4d073c0c8b1329b784522315580f65bd90a2257d7b0bbc33ac7a0a34",
+    "models/IProblemDetailResponse.ts": "b3bc327913926b56a5b974e571f57956050a1c8e5b6b0dbed3485abed95f7a3b",
+    "models/IProjectFolderResponse.ts": "3eb2287f18c0ec4f23730a49f31793437d358e8abeffc0df5ea7bf0dd892efb2",
+    "models/IProjectListResponse.ts": "81ad8b5658e55f24a6c87f91bb347e085d866bd67533d817631ee8ed91ff4715",
+    "models/IProjectResponse.ts": "efb005e2f202255a8fcece3a9659bd94ab0485c92c250e9b57c5675258474482",
+    "models/IProjectSummaryResponse.ts": "9e7b11b150b1326b0ce89bb2c7089af40bf6d2e1a74de5fa4e75818a46d0de27",
+    "models/IResolvedContextResponse.ts": "d8197d8177d1454392f97043db5ff1520f68f9368dd9b108ad60f331b143cd32",
+    "models/IRevisionListResponse.ts": "7daf87ae6922649bba322bf0cb6a36e1152069d1d63edd74037f2f23584e44a8",
+    "models/IRevisionResponse.ts": "1dd255c5ee8f0e57335fd3e310d9e503737f0f5a92494a2e6160f556780fce43",
+    "models/IRevisionSummaryResponse.ts": "e601ea439f35c3b027adf8b4ac0808946b663c5c46c4e888efa2f1552d35c7c6",
+    "models/ISchema0.ts": "6c98fb2e91f6ec1d3d9ee3ddff2a791e10ae46a3425973c9d34a365fe91db742",
+    "models/ISyncProjectFolderRequest.ts": "0f1fd4d043e519624d74ed336e958a373c58f2ce0689cae67bf9d047e4b68ab1",
+    "models/IUpdateProjectRequest.ts": "07d53ee63179d3cac4e9dbc6bb62cfc1c26b8f2661293c1e59d85578ee7e6c17",
+    "models/IUpdateTokenRequest.ts": "e218c0d813bdc9f0fea372440488f867e006a9763d788cef98c9633a8f6b1b8f",
+    "services/ProjectsApiClient.ts": "800559ecdb37566e59bbd6dc6c69b5adf45a395097e87da3c0eb8d2d133c4187"
+  }
+}

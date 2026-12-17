@@ -1,0 +1,14 @@
+{
+  "name": "backend-runtime",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/runtime/src",
+  "projectType": "library",
+  "tags": ["scope:backend", "type:runtime"],
+  "implicitDependencies": [
+    "backend-core",
+    "backend-database",
+    "backend-projects",
+    "backend-assistance",
+    "backend-plugins"
+  ]
+}

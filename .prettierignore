@@ -1,0 +1,30 @@
+# Caches, build outputs, and local project projections.
+.angular
+.codex
+.codex-work
+.nx
+.yarn
+coverage
+dist
+node_modules
+playwright-report
+test-results
+yarn.lock
+/design-system/
+
+# Pinned, generated, or preserved byte-for-byte by their owners.
+.agents/skills/architect
+.claude/skills/architect
+.agents/skills/designer
+.claude/skills/designer
+.agents/skills/technical-writer
+.claude/skills/technical-writer
+libs/backend/database/src/.generated
+libs/frontend/features/*/src/api
+apps/database/prisma/migrations
+docs/api
+DESIGN.md
+COMPONENTS.md
+THIRD_PARTY_NOTICES.md
+prototype/assets
+prototype/Varynth.html

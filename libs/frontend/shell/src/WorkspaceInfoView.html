@@ -1,0 +1,16 @@
+<section
+  class="mx-auto flex w-full max-w-[calc(var(--mosaik-layout-space)*200)] flex-col gap-4 p-4"
+>
+  @switch (presenter.kind) {
+    @case ('foundations') {
+      <varynth-workspace-foundations class="contents" />
+    }
+    @case ('settings') {
+      <varynth-workspace-settings class="contents" />
+    }
+    @case ('account') {
+      <varynth-workspace-account class="contents" />
+    }
+  }
+  <varynth-third-party-notices class="contents" />
+</section>

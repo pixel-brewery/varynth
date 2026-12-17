@@ -1,0 +1,87 @@
+@if (presenter.visible()) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content slot="content">
+      <div class="flex min-w-0 flex-col gap-3">
+        <div>
+          <h2 class="[font:var(--mosaik-typography-headline5)]">
+            {{ presenter.loc.whereSystemBegins }}
+          </h2>
+          <p class="mt-1 [font:var(--mosaik-typography-body2)]">
+            {{ presenter.loc.chooseProfileHint }}
+          </p>
+        </div>
+        <mosaik-choice-group
+          name="import-format"
+          orientation="vertical"
+          [value]="presenter.format()"
+          [disabled]="!presenter.canWrite()"
+          [attr.aria-label]="presenter.loc.chooseSource"
+        >
+          @for (format of presenter.formatOptions; track format.value) {
+            <mosaik-choice
+              [label]="format.label"
+              [value]="format.value"
+              [icon]="format.icon"
+              (checked)="presenter.selectFormatCommand.execute(format.value)"
+            />
+          }
+        </mosaik-choice-group>
+        <mosaik-divider />
+        <div class="flex flex-col items-start gap-2">
+          <h3 class="[font:var(--mosaik-typography-subtitle1)]">
+            {{ presenter.loc.chooseFilesLead }}
+          </h3>
+          <p class="max-w-prose [font:var(--mosaik-typography-caption)]">
+            {{ presenter.loc.filesHint }}
+          </p>
+          <mosaik-filebox
+            [label]="presenter.loc.files"
+            [placeholder]="presenter.loc.chooseFiles"
+            [multiple]="true"
+            [disabled]="!presenter.chooseFilesCommand.canExecute()"
+            (filesSelected)="presenter.chooseFilesCommand.execute($event.files)"
+          />
+          <mosaik-button
+            size="small"
+            [label]="presenter.loc.chooseExample"
+            icon="folder-open"
+            appearance="outline"
+            [disabled]="!presenter.exampleCommand.canExecute()"
+            [isBusy]="presenter.exampleCommand.isExecuting()"
+            (click)="presenter.exampleCommand.execute()"
+          />
+          <p class="max-w-prose [font:var(--mosaik-typography-caption)]">
+            {{ presenter.loc.exampleHint }}
+          </p>
+        </div>
+        @if (presenter.files().length) {
+          <div class="max-h-36 overflow-auto">
+            @for (file of presenter.files(); track file.path) {
+              <div class="flex items-center gap-1 py-1">
+                <mosaik-icon icon="folder-open" /><code
+                  class="break-all [font:var(--mosaik-typography-caption)]"
+                  >{{ file.path }}</code
+                >
+              </div>
+            }
+          </div>
+        }
+        <p class="max-w-prose [font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.previewHint }}
+        </p>
+      </div>
+    </mosaik-card-content>
+    <mosaik-card-actions slot="actions">
+      <mosaik-button
+        size="small"
+        [label]="presenter.loc.preview"
+        icon="arrow-right"
+        [variant]="presenter.hasPreview() ? 'neutral' : 'primary'"
+        [appearance]="presenter.hasPreview() ? 'outline' : 'solid'"
+        [disabled]="!presenter.previewCommand.canExecute()"
+        [isBusy]="presenter.previewCommand.isExecuting()"
+        (click)="presenter.previewCommand.execute()"
+      />
+    </mosaik-card-actions>
+  </mosaik-card>
+}

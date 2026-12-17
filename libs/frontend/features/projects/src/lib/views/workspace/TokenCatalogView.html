@@ -1,0 +1,167 @@
+@if (presenter.project(); as project) {
+  <section
+    class="token-workspace-pane flex h-full min-h-0 min-w-0 flex-col overflow-hidden px-2.5 pt-4 min-[1301px]:px-3.5"
+  >
+    <varynth-workspace-status class="contents" />
+    @if (project.archivedAt) {
+      <mosaik-message
+        [header]="presenter.loc.archived"
+        [content]="presenter.loc.archivedHint"
+        variant="warning"
+      />
+    }
+    <header class="mb-3 flex flex-wrap items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div
+          class="mb-2 flex flex-wrap items-center gap-1 [font:var(--mosaik-typography-overline)]"
+        >
+          <span class="break-all">{{ project.name }}</span
+          ><mosaik-badge [label]="presenter.loc.local" appearance="soft" size="small" />
+        </div>
+        <h1 style="font: var(--mosaik-typography-headline3)">{{ presenter.loc.tokensLead }}</h1>
+        <p class="mt-1 [font:var(--mosaik-typography-caption)]">
+          {{ presenter.tokenCount() }} {{ presenter.loc.tokenCount }} · {{ presenter.aliasCount() }}
+          {{ presenter.loc.aliases }}
+        </p>
+      </div>
+      <mosaik-button
+        size="small"
+        [label]="presenter.loc.refresh"
+        icon="restore"
+        appearance="plain"
+        [isBusy]="presenter.busy()"
+        (click)="presenter.reloadCommand.execute()"
+      />
+    </header>
+    <div class="flex flex-wrap items-center justify-between gap-1 py-2">
+      <div class="flex items-center gap-1">
+        <h2 class="[font:var(--mosaik-typography-subtitle2)]">
+          {{ presenter.collectionLabel() }}
+        </h2>
+        <mosaik-badge
+          [label]="presenter.visibleTokens().length.toString()"
+          size="small"
+          appearance="soft"
+        />
+      </div>
+      <varynth-project-context-switch class="contents" />
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-1 py-2">
+      <mosaik-searchbox
+        class="w-29"
+        size="small"
+        [placeholder]="presenter.loc.searchTokens"
+        [attr.aria-label]="presenter.loc.searchTokens"
+        [formField]="presenter.searchForm.query"
+      /><mosaik-button
+        size="small"
+        icon="sparkle"
+        [label]="presenter.loc.assistant"
+        appearance="outline"
+        (click)="presenter.assistantCommand.execute()"
+      />
+    </div>
+    <varynth-token-diagnostics class="contents" />
+    @if (presenter.visibleTokens().length) {
+      <div class="token-table-region min-w-0 overflow-auto">
+        <mosaik-table
+          appearance="plain"
+          selectionMode="single"
+          selectionType="row"
+          columns="minmax(205px,1.45fr) minmax(110px,.8fr) minmax(120px,1fr) 64px"
+          class="block w-full min-w-[calc(var(--mosaik-layout-space)*70)]"
+        >
+          <mosaik-table-header
+            ><mosaik-table-header-row
+              ><mosaik-table-header-cell [text]="presenter.loc.token" /><mosaik-table-header-cell
+                [text]="presenter.loc.valueOrReference" /><mosaik-table-header-cell
+                [text]="presenter.loc.resolved" /><mosaik-table-header-cell
+                [text]="presenter.loc.type" /></mosaik-table-header-row
+          ></mosaik-table-header>
+          <mosaik-table-body>
+            @for (token of presenter.visibleTokens(); track token.id) {
+              <mosaik-table-body-row
+                [value]="token.id"
+                [isSelected]="presenter.selectedTokenId() === token.id"
+                (selected)="presenter.selectTokenCommand.execute(token.id)"
+              >
+                <mosaik-table-body-cell
+                  ><div class="flex min-w-0 items-center gap-1">
+                    @if (token.type === 'color' && (token.value | colorCss) !== 'transparent') {
+                      <mosaik-color-swatch
+                        size="small"
+                        [readonly]="true"
+                        [hasBackground]="true"
+                        [value]="token.value | colorCss"
+                        aria-hidden="true"
+                      />
+                    } @else {
+                      <mosaik-icon icon="stop" size="small" />
+                    }
+                    <mosaik-button
+                      [label]="token.path"
+                      appearance="plain"
+                      size="small"
+                      class="min-w-0"
+                      (click)="presenter.selectTokenCommand.execute(token.id)"
+                    /></div
+                ></mosaik-table-body-cell>
+                <mosaik-table-body-cell
+                  ><code
+                    class="block truncate [font:var(--mosaik-typography-caption)]"
+                    [title]="token.rawValue | valueText"
+                    >{{ token.rawValue | tokenText }}</code
+                  ></mosaik-table-body-cell
+                >
+                <mosaik-table-body-cell
+                  ><code
+                    class="block truncate [font:var(--mosaik-typography-caption)]"
+                    [title]="token.value | valueText"
+                    >{{ token.value | tokenText }}</code
+                  ></mosaik-table-body-cell
+                >
+                <mosaik-table-body-cell
+                  ><span class="[font:var(--mosaik-typography-caption)]">{{
+                    token.type
+                  }}</span></mosaik-table-body-cell
+                >
+              </mosaik-table-body-row>
+            }
+          </mosaik-table-body>
+        </mosaik-table>
+      </div>
+    } @else if (!presenter.resolving() && presenter.resolved()) {
+      <mosaik-empty-state
+        class="flex-1"
+        [header]="presenter.tokenCount() ? presenter.loc.noResults : presenter.loc.noTokens"
+        [content]="
+          presenter.tokenCount() ? presenter.loc.noResultsHint : presenter.loc.noTokensHint
+        "
+      >
+        <mosaik-button
+          slot="actions"
+          [label]="presenter.tokenCount() ? presenter.loc.allTokens : presenter.loc.import"
+          appearance="outline"
+          (click)="
+            presenter.tokenCount()
+              ? presenter.resetFiltersCommand.execute()
+              : presenter.navigateCommand.execute('import')
+          "
+        />
+      </mosaik-empty-state>
+    } @else if (presenter.resolving()) {
+      <mosaik-busy-state role="status" class="flex-1" [header]="presenter.loc.loading" />
+    }
+    <footer
+      class="flex flex-wrap items-center justify-between gap-1 py-2 [font:var(--mosaik-typography-caption)]"
+    >
+      <span
+        >{{ presenter.visibleTokens().length }} {{ presenter.loc.of }} {{ presenter.tokenCount() }}
+        {{ presenter.loc.tokenCount }}</span
+      ><span
+        >{{ presenter.loc.editingContext }} {{ presenter.contextLabel() }} ·
+        {{ presenter.loc.independentAppearance }}</span
+      >
+    </footer>
+  </section>
+}

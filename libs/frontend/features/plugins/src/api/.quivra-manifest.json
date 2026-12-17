@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "files": {
+    "index.ts": "d72cd49ffd8bf855fd6e4aac41fb72ac0b094462948a765f231e4b280d183936",
+    "models/IDesignDocument.ts": "12d029a3e1dabb4bf2de64e7670410bb4289eb4f154e219c700654e4a1eb8f7c",
+    "models/IInstallPluginRequest.ts": "f14702feb4339ff52a21e6211ceb5120829e416d8048e376c0e11018f4a905a4",
+    "models/IPluginDiagnostic.ts": "7c71c04f0493d27837e7f10126d54cb0382dea2798afb620686451cd10eef686",
+    "models/IPluginExportFile.ts": "73dd119321db0a84fee84801f9eebcfe7c9636c319ec6b1175e76dcec88a08f2",
+    "models/IPluginListResponse.ts": "e2c28ae00f5dfe8ec609d9163f2ad43bf66a4939d6d61ac8ccf423b77e78579f",
+    "models/IPluginManifest.ts": "d4455fa9a29da0ed984faeddc6b6e73c4663912baed03e0f1e112feed8ff7c74",
+    "models/IPluginPackage.ts": "cf75e4e4db5286e6c2e363938e6a8bac9491880ba56879e46b9fe2d5df1ac0a7",
+    "models/IPluginPreviewResponse.ts": "e26a5abf73c19cf175e7935b22352cc2ea036be27560028f8c6361d2ab9e889f",
+    "models/IPluginProposalResponse.ts": "1f33a9afa3fb95b4d8164c0029645082aa5af80ac90dfc484b1a2fd730e2cdc4",
+    "models/IPluginResultResponse.ts": "b087a6483cd1fe1c5143189e6e42f43e20d623fa75d1bb212a7fa9b5c21a6086",
+    "models/IPluginSourceResponse.ts": "56474d073d173b31d892f0d41650120cde425e3e871209e6fb50c3373ce1a5f9",
+    "models/IPluginStateRequest.ts": "80338fb118ae05dd7bcdbe8ad22a3fd0ac881c07701ce3569028a3247f1b3cfd",
+    "models/IPluginSummaryResponse.ts": "f905e9ce34327171ebae3074bac19b6a00a2c05891c710636ef1e705fc243d32",
+    "models/IPreviewPluginRequest.ts": "9b3010405a2aec8e62034c5ad9b053c0b17a671e6838745e8ab4e54f8a58723f",
+    "models/IPreviewPluginResultRequest.ts": "fe5efe2ff3c52a10b6141e2393387e7ac68efbfb3b8e0c742a4de0e6623eb89a",
+    "models/ISchema0.ts": "6c98fb2e91f6ec1d3d9ee3ddff2a791e10ae46a3425973c9d34a365fe91db742",
+    "services/PluginsApiClient.ts": "42e231a56853f168fdd5c92bf0b4a948643ebcae69cb5247cec4a09f16e8bd76"
+  }
+}

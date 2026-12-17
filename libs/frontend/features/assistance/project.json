@@ -1,0 +1,16 @@
+{
+  "name": "frontend-assistance",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/features/assistance/src",
+  "projectType": "library",
+  "tags": ["scope:frontend", "type:feature"],
+  "implicitDependencies": ["frontend-projects"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config libs/frontend/features/assistance/vitest.config.mts"
+      }
+    }
+  }
+}

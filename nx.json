@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "analytics": false,
+  "defaultBase": "dev",
+  "tui": {
+    "enabled": false
+  },
+  "targetDefaults": {
+    "build": {
+      "cache": false,
+      "parallelism": false,
+      "inputs": [
+        "{projectRoot}/**/*",
+        "{workspaceRoot}/tsconfig.base.json",
+        "{workspaceRoot}/package.json",
+        "{workspaceRoot}/yarn.lock"
+      ]
+    },
+    "test": {
+      "cache": false
+    },
+    "typecheck": {
+      "cache": false
+    }
+  }
+}

@@ -1,0 +1,78 @@
+@if (presenter.token(); as token) {
+  <section class="flex flex-col gap-1 pt-1">
+    @if (presenter.editable()) {
+      <mosaik-textbox
+        size="small"
+        [label]="`${presenter.loc.valueInContext} ${presenter.contextLabel()}`"
+        [multiline]="presenter.multiline()"
+        [multilineRows]="3"
+        [formField]="presenter.form.value"
+        (keydown.control.enter)="presenter.saveCommand.execute()"
+      />
+      <p class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.alias() ? presenter.loc.aliasHint : presenter.loc.valueHint }}
+      </p>
+      @if (!presenter.inputValid()) {
+        <mosaik-message role="alert" variant="danger" [content]="presenter.loc.invalidJson" />
+      }
+    } @else {
+      <p class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.tokenReadOnly }}
+      </p>
+    }
+    <div class="my-1 flex items-center gap-1 p-1.5">
+      @if (token.type === 'color' && (token.value | colorCss) !== 'transparent') {
+        <mosaik-color-swatch
+          size="small"
+          [readonly]="true"
+          [hasBackground]="true"
+          [value]="token.value | colorCss"
+          aria-hidden="true"
+        />
+      }
+      <div class="min-w-0 flex-1">
+        <span class="[font:var(--mosaik-typography-caption)]">{{ presenter.loc.resolved }}</span
+        ><code
+          class="block truncate [font:var(--mosaik-typography-caption)]"
+          [title]="token.value | valueText"
+          >{{ token.value | tokenText }}</code
+        >
+      </div>
+      @if (token.type === 'color' && presenter.color()) {
+        <mosaik-color-picker
+          [value]="presenter.color()"
+          format="hex"
+          [showInputs]="false"
+          [disabled]="presenter.alias() || !presenter.editable() || !presenter.canWrite()"
+          [attr.aria-label]="presenter.loc.pickColor"
+          (colorChanged)="presenter.chooseColorCommand.execute($event)"
+        />
+      }
+    </div>
+    @if (presenter.editable()) {
+      <div class="flex flex-wrap justify-end gap-1">
+        <mosaik-button
+          size="small"
+          [label]="presenter.loc.discard"
+          appearance="plain"
+          [disabled]="!presenter.changed()"
+          (click)="presenter.discardCommand.execute()"
+        /><mosaik-button
+          size="small"
+          [label]="presenter.loc.saveToken"
+          variant="primary"
+          appearance="solid"
+          [disabled]="!presenter.saveCommand.canExecute()"
+          [isBusy]="presenter.saveCommand.isExecuting()"
+          (click)="presenter.saveCommand.execute()"
+        />
+      </div>
+    }
+    @if (presenter.changed()) {
+      <p class="[font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.draftBase }} {{ presenter.base() }} · {{ presenter.loc.serverRevision }}
+        {{ presenter.currentRevision() }}
+      </p>
+    }
+  </section>
+}

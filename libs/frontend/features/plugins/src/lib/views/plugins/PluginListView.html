@@ -1,0 +1,170 @@
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <h2>{{ presenter.loc.installed }}</h2>
+  <div class="flex flex-wrap items-center gap-1">
+    @if (!presenter.packageListFailed()) {
+      <mosaik-badge
+        [label]="`${presenter.plugins().length} ${presenter.loc.localCount}`"
+        appearance="soft"
+      />
+    }
+    <mosaik-button
+      [label]="presenter.loc.refresh"
+      appearance="plain"
+      [isBusy]="presenter.loading()"
+      (click)="presenter.reloadCommand.execute()"
+    />
+  </div>
+</div>
+@if (presenter.loading() && (presenter.packageListFailed() || !presenter.plugins().length)) {
+  <mosaik-busy-state role="status" [header]="presenter.loc.loading" />
+} @else if (presenter.packageListFailed()) {
+  <mosaik-error-state
+    role="alert"
+    [header]="presenter.loc.packageListError"
+    [content]="presenter.loc.retryListHint"
+  >
+    <mosaik-button
+      slot="actions"
+      [label]="presenter.loc.refresh"
+      appearance="outline"
+      (click)="presenter.reloadCommand.execute()"
+    />
+  </mosaik-error-state>
+} @else if (!presenter.plugins().length) {
+  <mosaik-empty-state
+    icon="add"
+    [header]="presenter.loc.emptyLead"
+    [content]="presenter.loc.emptyHint"
+  >
+    <mosaik-button
+      slot="actions"
+      [label]="presenter.loc.packageOpen"
+      appearance="outline"
+      [attr.aria-expanded]="presenter.showPackage()"
+      aria-controls="plugin-package-inspection"
+      (click)="presenter.togglePackageCommand.execute()"
+    />
+  </mosaik-empty-state>
+} @else {
+  <div class="plugin-grid grid min-w-0 items-start gap-3">
+    @for (card of presenter.pluginCards(); track card.plugin.id) {
+      @let plugin = card.plugin;
+      <mosaik-card class="block min-w-0">
+        <mosaik-card-content>
+          <div class="flex min-w-0 flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <mosaik-icon [icon]="card.icon" />
+              <div class="min-w-0 flex-1">
+                <h3>{{ plugin.manifest.name }}</h3>
+                <p class="supporting-copy mt-0.5">
+                  {{ card.role }} · {{ plugin.manifest.version }}
+                </p>
+              </div>
+              <mosaik-badge
+                [label]="
+                  plugin.removedAt
+                    ? presenter.loc.removed
+                    : plugin.enabled
+                      ? presenter.loc.enabled
+                      : presenter.loc.disabled
+                "
+                [variant]="plugin.removedAt ? 'warning' : plugin.enabled ? 'success' : 'neutral'"
+                appearance="soft"
+              />
+            </div>
+            <p class="product-copy">{{ plugin.manifest.description }}</p>
+            <p class="supporting-copy flex items-center gap-1">
+              <mosaik-icon icon="info" />{{ plugin.manifest.permissions.length }}
+              {{ presenter.loc.permissionCount }}
+            </p>
+            <mosaik-expander
+              [header]="presenter.loc.details"
+              [isExpanded]="card.selected"
+              (expanded)="presenter.detailsCommand.execute(plugin.id)"
+              (collapsed)="
+                presenter.selectedDetails()?.id === plugin.id &&
+                  presenter.detailsCommand.execute(null)
+              "
+            >
+              @if (card.selected) {
+                <div class="flex min-w-0 flex-col gap-2">
+                  <h4>{{ presenter.loc.packageDetails }}</h4>
+                  <dl class="property-list grid gap-1">
+                    <div>
+                      <dt>{{ presenter.loc.origin }}</dt>
+                      <dd>{{ presenter.loc.localManifest }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ presenter.loc.identifier }}</dt>
+                      <dd>
+                        <code>{{ plugin.manifest.id }}</code>
+                      </dd>
+                    </div>
+                  </dl>
+                  <div>
+                    <p class="supporting-copy">{{ presenter.loc.fingerprint }}</p>
+                    <code class="fingerprint">{{ plugin.fingerprint }}</code>
+                  </div>
+                  <div>
+                    <h4>{{ presenter.loc.consentHeading }}</h4>
+                    <ul class="permission-list">
+                      @for (
+                        permission of presenter.detailPermissions();
+                        track permission.permission
+                      ) {
+                        <li>{{ permission.label }}</li>
+                      }
+                    </ul>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    @if (!plugin.removedAt) {
+                      <mosaik-button
+                        [label]="presenter.loc.remove"
+                        appearance="plain"
+                        [disabled]="!presenter.stateCommand.canExecute()"
+                        (click)="
+                          presenter.stateCommand.execute({ id: plugin.id, action: 'remove' })
+                        "
+                      />
+                      @if (plugin.enabled) {
+                        <mosaik-button
+                          [label]="presenter.loc.chooseForRun"
+                          appearance="outline"
+                          [disabled]="!presenter.chooseForRunCommand.canExecute()"
+                          (click)="presenter.chooseForRunCommand.execute(plugin.id)"
+                        />
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            </mosaik-expander>
+          </div>
+        </mosaik-card-content>
+        <mosaik-card-footer>
+          @if (plugin.removedAt) {
+            <mosaik-button
+              [label]="presenter.loc.restore"
+              appearance="plain"
+              [disabled]="!presenter.stateCommand.canExecute()"
+              (click)="presenter.stateCommand.execute({ id: plugin.id, action: 'restore' })"
+            />
+          } @else {
+            <mosaik-button
+              [label]="plugin.enabled ? presenter.loc.disable : presenter.loc.enable"
+              appearance="plain"
+              [disabled]="!presenter.stateCommand.canExecute()"
+              (click)="
+                presenter.stateCommand.execute({
+                  id: plugin.id,
+                  action: plugin.enabled ? 'disable' : 'enable',
+                })
+              "
+            />
+          }
+        </mosaik-card-footer>
+      </mosaik-card>
+    }
+  </div>
+}
+<p class="supporting-copy">{{ presenter.loc.capacity }}</p>

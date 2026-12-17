@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de" theme="soho" theme-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none';"
+    />
+    <style>
+      /* VARYNTH_STYLE */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow" data-text="title"></p>
+        <h1 data-text="lead"></h1>
+        <p data-text="hint"></p>
+      </header>
+      <div class="actions">
+        <mosaik-button id="inspect" variant="primary" appearance="solid"></mosaik-button
+        ><mosaik-button id="theme" appearance="plain"></mosaik-button
+        ><mosaik-button id="close" appearance="plain"></mosaik-button>
+      </div>
+      <mosaik-busy-state id="busy" hidden></mosaik-busy-state>
+      <mosaik-message id="message" hidden></mosaik-message>
+      <p id="source" class="caption"></p>
+      <section id="choices" hidden>
+        <h2 data-text="collections"></h2>
+        <p class="caption" data-text="collectionsHint"></p>
+        <mosaik-empty-state id="empty-collections" hidden></mosaik-empty-state>
+        <div id="collections" class="fields"></div>
+        <h2 data-text="contexts"></h2>
+        <p class="caption" data-text="contextsHint"></p>
+        <div id="contexts" class="fields"></div>
+        <mosaik-button id="add-context" appearance="plain"></mosaik-button>
+        <div class="fields options">
+          <mosaik-checkbox id="styles"></mosaik-checkbox
+          ><mosaik-checkbox id="components"></mosaik-checkbox>
+          <p class="caption" data-text="componentHint"></p>
+          <mosaik-checkbox id="previews"></mosaik-checkbox>
+          <p class="caption" data-text="previewHint"></p>
+        </div>
+        <p class="caption" data-text="scope"></p>
+        <p class="caption" data-text="byteLimit"></p>
+        <div class="actions">
+          <mosaik-button id="export" variant="primary" appearance="solid" disabled></mosaik-button
+          ><mosaik-button id="download" appearance="outline" hidden></mosaik-button>
+        </div>
+        <section id="warnings" hidden>
+          <h2 data-text="warnings"></h2>
+          <ul id="warning-items"></ul>
+        </section>
+      </section>
+      <mosaik-divider></mosaik-divider>
+      <footer class="caption" data-text="noNetwork"></footer>
+    </main>
+    <template id="context-profile">
+      <mosaik-card
+        ><mosaik-card-content><div class="fields" data-context-fields></div></mosaik-card-content
+      ></mosaik-card>
+    </template>
+    <script>
+      /* VARYNTH_SCRIPT */
+    </script>
+  </body>
+</html>

@@ -1,0 +1,196 @@
+@if (presenter.project(); as project) {
+  <div class="mb-0 flex flex-wrap items-center gap-2 pb-3">
+    <div class="grid size-7 shrink-0 place-items-center">
+      <mosaik-icon icon="folder-open" />
+    </div>
+    <div class="min-w-0 flex-1">
+      <h2 class="break-words [font:var(--mosaik-typography-headline5)]">
+        {{ project.name }}
+      </h2>
+      <p class="mt-1 break-all [font:var(--mosaik-typography-caption)]">
+        {{ project.namespace }}
+      </p>
+    </div>
+    <mosaik-badge
+      [label]="`${presenter.loc.revision} ${project.currentRevision}`"
+      appearance="soft"
+      size="small"
+    /><varynth-project-context-switch class="contents" /><mosaik-button
+      size="small"
+      [label]="presenter.loc.projectSettings"
+      icon="contrast"
+      appearance="outline"
+      (click)="presenter.navigateCommand.execute('settings')"
+    />
+  </div>
+  <div class="grid min-w-0 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+    @for (metric of presenter.metrics(); track metric.section) {
+      <mosaik-card class="block min-w-0">
+        <mosaik-card-content slot="content">
+          <div class="flex min-w-0 flex-col gap-1">
+            <h2 class="[font:var(--mosaik-typography-subtitle2)]">{{ metric.label }}</h2>
+            @if (metric.count !== null) {
+              <strong class="[font:var(--mosaik-typography-headline2)]">{{ metric.count }}</strong>
+            } @else if (presenter.resolving()) {
+              <mosaik-progress-ring
+                role="status"
+                [attr.aria-label]="presenter.loc.loading"
+                radius="8px"
+                thickness="2px"
+                [isIndeterminate]="true"
+              />
+            } @else {
+              <p class="[font:var(--mosaik-typography-caption)]">
+                {{ presenter.loc.unavailableCount }}
+              </p>
+            }
+            <p class="[font:var(--mosaik-typography-caption)]">{{ metric.hint }}</p>
+          </div>
+        </mosaik-card-content>
+        <mosaik-card-actions slot="actions">
+          <mosaik-button
+            size="small"
+            appearance="plain"
+            icon="arrow-right"
+            [label]="presenter.loc.openArea"
+            [attr.aria-label]="`${metric.label} ${presenter.loc.open}`"
+            (click)="presenter.navigateCommand.execute(metric.section)"
+          />
+        </mosaik-card-actions>
+      </mosaik-card>
+    }
+  </div>
+  <div class="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div class="flex min-w-0 flex-col gap-3">
+      <mosaik-card class="block min-w-0"
+        ><mosaik-card-content slot="content"
+          ><div class="">
+            <div class="flex items-center justify-between gap-1">
+              <h2 class="[font:var(--mosaik-typography-headline5)]">
+                {{ presenter.loc.foundationToApplication }}
+              </h2>
+              <mosaik-badge [label]="project.name" size="small" appearance="soft" />
+            </div>
+            <div class="my-4 grid grid-cols-3 gap-2">
+              <div class="flex flex-col items-center gap-1 px-1 py-2 text-center">
+                <mosaik-icon icon="stop" /><strong
+                  class="[font:var(--mosaik-typography-subtitle2)]"
+                  >{{ presenter.loc.tokens }}</strong
+                ><span class="[font:var(--mosaik-typography-caption)]">{{
+                  presenter.loc.definitionsAliases
+                }}</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 px-1 py-2 text-center">
+                <mosaik-icon icon="choose-columns" /><strong
+                  class="[font:var(--mosaik-typography-subtitle2)]"
+                  >{{ presenter.loc.components }}</strong
+                ><span class="[font:var(--mosaik-typography-caption)]">{{
+                  presenter.loc.variantsBindings
+                }}</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 px-1 py-2 text-center">
+                <mosaik-icon icon="code" /><strong
+                  class="[font:var(--mosaik-typography-subtitle2)]"
+                  >{{ presenter.loc.documentation }}</strong
+                ><span class="[font:var(--mosaik-typography-caption)]">{{
+                  presenter.loc.contextUsage
+                }}</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 pt-2">
+              <mosaik-button
+                size="small"
+                [label]="presenter.loc.viewComponents"
+                appearance="outline"
+                (click)="presenter.navigateCommand.execute('components')"
+              /><mosaik-button
+                size="small"
+                [label]="presenter.loc.readGuidelines"
+                appearance="plain"
+                (click)="presenter.navigateCommand.execute('documentation')"
+              />
+            </div></div></mosaik-card-content
+      ></mosaik-card>
+      <mosaik-card class="block min-w-0"
+        ><mosaik-card-content slot="content"
+          ><div class="">
+            <div class="mb-2 flex items-center justify-between gap-1">
+              <h2 class="[font:var(--mosaik-typography-headline5)]">
+                {{ presenter.loc.activity }}
+              </h2>
+              <mosaik-button
+                size="small"
+                [label]="presenter.loc.versions"
+                appearance="plain"
+                (click)="presenter.navigateCommand.execute('versions')"
+              />
+            </div>
+            @for (revision of presenter.activity(); track revision.id) {
+              <div class="flex items-start gap-1 py-2">
+                <mosaik-icon icon="restore" />
+                <div class="min-w-0 flex-1">
+                  <strong class="[font:var(--mosaik-typography-subtitle2)]">{{
+                    revision.label || `${presenter.loc.revision} ${revision.number}`
+                  }}</strong>
+                  <p class="mt-1 break-words [font:var(--mosaik-typography-caption)]">
+                    {{ revision.message }}
+                  </p>
+                </div>
+                <time class="[font:var(--mosaik-typography-caption)]">{{
+                  revision.createdAt | date: 'dd.MM.yyyy'
+                }}</time>
+              </div>
+            }
+          </div></mosaik-card-content
+        ></mosaik-card
+      >
+    </div>
+    <mosaik-card class="block min-w-0"
+      ><mosaik-card-content slot="content"
+        ><div class="flex flex-col gap-2">
+          <h2 class="[font:var(--mosaik-typography-headline5)]">
+            {{ presenter.loc.overviewNext }}
+          </h2>
+          <p class="[font:var(--mosaik-typography-body2)]">
+            {{ presenter.empty() ? presenter.loc.overviewEmptyHint : presenter.loc.nextStepHint }}
+          </p>
+          <mosaik-button
+            size="small"
+            [label]="presenter.loc.tokensAndReferences"
+            icon="arrow-right"
+            appearance="outline"
+            (click)="presenter.navigateCommand.execute('tokens')"
+          /><mosaik-button
+            size="small"
+            [label]="presenter.loc.compareContexts"
+            icon="arrow-right"
+            appearance="outline"
+            (click)="presenter.navigateCommand.execute('themes')"
+          /><mosaik-button
+            size="small"
+            [label]="presenter.loc.reviewWithAi"
+            icon="sparkle"
+            appearance="outline"
+            (click)="presenter.assistantCommand.execute()"
+          />
+          <div class="mt-1 pt-2">
+            <span class="[font:var(--mosaik-typography-caption)]">{{
+              presenter.loc.overviewSources
+            }}</span>
+            @for (source of presenter.sources(); track source.id) {
+              <code class="mt-1 block break-all [font:var(--mosaik-typography-caption)]">{{
+                source.path
+              }}</code>
+            }
+            <mosaik-button
+              class="mt-1"
+              size="small"
+              [label]="presenter.loc.import"
+              icon="import"
+              appearance="plain"
+              (click)="presenter.navigateCommand.execute('import')"
+            />
+          </div></div></mosaik-card-content
+    ></mosaik-card>
+  </div>
+}

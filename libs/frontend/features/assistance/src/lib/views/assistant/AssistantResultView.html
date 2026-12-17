@@ -1,0 +1,86 @@
+@if (presenter.busy()) {
+  <mosaik-busy-state role="status" [header]="presenter.loc.requesting" />
+} @else if (presenter.result(); as result) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <h2>
+            {{ result.response.proposal ? presenter.loc.proposal : presenter.loc.result }}
+          </h2>
+          <mosaik-badge [label]="presenter.loc.transient" variant="warning" appearance="soft" />
+        </div>
+        <p class="answer-copy product-copy">{{ result.response.explanation }}</p>
+        @if (presenter.resultStale()) {
+          <mosaik-message
+            variant="warning"
+            [header]="presenter.loc.resultStale"
+            [content]="presenter.loc.resultStaleHint"
+          />
+        }
+        @if (result.response.proposal) {
+          <h3 class="mt-1">{{ presenter.loc.reviewChanges }}</h3>
+          @if (!presenter.differences().length) {
+            <p class="product-copy">{{ presenter.loc.noChanges }}</p>
+          }
+          <ol class="difference-list flex min-w-0 flex-col gap-2">
+            @for (
+              difference of presenter.differences();
+              track difference.path;
+              let first = $first
+            ) {
+              <li class="flex min-w-0 flex-col gap-1">
+                @if (!first) {
+                  <mosaik-divider />
+                }
+                <code class="difference-path">{{ difference.path }}</code>
+                <div class="diff-columns grid min-w-0 gap-2">
+                  <div class="min-w-0">
+                    <p class="supporting-copy">{{ presenter.loc.before }}</p>
+                    <pre class="diff-value">{{ difference.before | valueText }}</pre>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="supporting-copy">{{ presenter.loc.after }}</p>
+                    <pre class="diff-value">{{ difference.after | valueText }}</pre>
+                  </div>
+                </div>
+              </li>
+            }
+          </ol>
+          <p class="supporting-copy">{{ presenter.loc.diffLimit }}</p>
+          <mosaik-divider />
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="supporting-copy request-note">{{ presenter.loc.reviewHint }}</p>
+            <mosaik-button
+              [label]="presenter.loc.reviewAndSave"
+              icon="arrow-right"
+              variant="primary"
+              appearance="solid"
+              [disabled]="!presenter.reviewCommand.canExecute()"
+              (click)="presenter.reviewCommand.execute()"
+            />
+          </div>
+        }
+        <p class="supporting-copy">{{ presenter.loc.answerHint }}</p>
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+} @else {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2">
+        <h2>{{ presenter.loc.processHeading }}</h2>
+        <mosaik-stepper
+          orientation="vertical"
+          [disabled]="true"
+          [attr.aria-label]="presenter.loc.processHeading"
+        >
+          <mosaik-stepper-item [header]="presenter.loc.processContext" />
+          <mosaik-stepper-item [header]="presenter.loc.processReview" />
+          <mosaik-stepper-item [header]="presenter.loc.processConfirm" />
+        </mosaik-stepper>
+        <p class="product-copy">{{ presenter.loc.processHint }}</p>
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+}

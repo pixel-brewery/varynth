@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "files": {
+    "index.ts": "4417a0014f567fd038134c939d6af1d4c8acc0f92e8d9a2fa5f7c8840ff3b3d2",
+    "models/IAssistanceAuthResponse.ts": "eff4f633d6920cb8b1bd32b3c6d429e72f8076694a68031489785486512e6643",
+    "models/IAssistanceCancellationResponse.ts": "20468122f7deedc85377d99e82cc673d4dd2124b966cbe7260f5de3f013e76fb",
+    "models/IAssistanceConnectApiKeyRequest.ts": "71d204a290d0d6af0d76307a665790dbd33f1f70ec4e03fb6c843bf9e4fccc61",
+    "models/IAssistanceConnectionResponse.ts": "91f41963dae9a6d02572259e9965912cb72902fd63a75b865e011b2d73de9b3a",
+    "models/IAssistanceConnectionsResponse.ts": "586f173415b49b0788fa1568cd943bd627feaf6a7ba2ce1921905bedc71e5ba9",
+    "models/IAssistanceRequest.ts": "fe04b0d962c16a164037eeae085e3f02d00e737477c006d4829a79acea22e2d7",
+    "models/IAssistanceRespondNativeLoginRequest.ts": "292fd96f8bc7bb53100087c9ecf5d55f3f0cec313df55fccfe850fceb12caaa8",
+    "models/IAssistanceResultResponse.ts": "d8cfa530ebdea9809634ab74d7ca6c0f013a12696a953e795f04f8f9e99973b0",
+    "models/IAssistanceStartNativeLoginRequest.ts": "8fa88698a246c6aa361b9f133fb3e8d5223ba6d6a95d47e73e8667f8697ba82d",
+    "models/IDesignDocument.ts": "12d029a3e1dabb4bf2de64e7670410bb4289eb4f154e219c700654e4a1eb8f7c",
+    "models/IProblemDetailResponse.ts": "b3bc327913926b56a5b974e571f57956050a1c8e5b6b0dbed3485abed95f7a3b",
+    "models/ISchema0.ts": "6c98fb2e91f6ec1d3d9ee3ddff2a791e10ae46a3425973c9d34a365fe91db742",
+    "services/AssistanceApiClient.ts": "150ce30dc7c80e34815379d7e58d6aebd31ad13149e0d618796c91e91912d82e"
+  }
+}

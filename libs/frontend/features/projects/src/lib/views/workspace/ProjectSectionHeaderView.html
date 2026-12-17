@@ -1,0 +1,59 @@
+<header class="mb-1 flex flex-wrap items-start justify-between gap-2">
+  <div class="min-w-0">
+    <p class="mb-1 [font:var(--mosaik-typography-overline)]">{{ presenter.title() }}</p>
+    @if (presenter.section() === 'import') {
+      <h1 class="[font:var(--mosaik-typography-headline1)]">
+        {{ presenter.loc.importHeroFirst }}<br />{{ presenter.loc.importHeroSecond }}.
+      </h1>
+    } @else {
+      <h1 class="[font:var(--mosaik-typography-headline3)]">{{ presenter.lead() }}</h1>
+    }
+    <p class="mt-1 max-w-prose [font:var(--mosaik-typography-body2)]">
+      {{ presenter.hint() }}
+    </p>
+  </div>
+  <div class="flex flex-wrap gap-1">
+    @switch (presenter.section()) {
+      @case ('overview') {
+        <mosaik-button
+          [label]="presenter.loc.openTokens"
+          variant="primary"
+          appearance="solid"
+          (click)="presenter.navigateCommand.execute('tokens')"
+        />
+      }
+      @case ('themes') {
+        <varynth-project-context-switch class="contents" />
+      }
+      @case ('components') {
+        <varynth-project-context-switch class="contents" />
+      }
+      @case ('documentation') {
+        @if (presenter.hasDocument()) {
+          <mosaik-button
+            [label]="presenter.editingDocument() ? presenter.loc.readDocument : presenter.loc.edit"
+            [appearance]="presenter.editingDocument() ? 'outline' : 'solid'"
+            [variant]="presenter.editingDocument() ? 'neutral' : 'primary'"
+            (click)="presenter.editDocumentCommand.execute()"
+          />
+        }
+      }
+      @case ('assets') {
+        <mosaik-button
+          [label]="presenter.loc.openImport"
+          icon="import"
+          appearance="outline"
+          (click)="presenter.navigateCommand.execute('import')"
+        />
+      }
+      @case ('versions') {
+        <mosaik-button
+          [label]="presenter.loc.checkpoint"
+          [appearance]="presenter.checkpointSecondary() ? 'outline' : 'solid'"
+          [variant]="presenter.checkpointSecondary() ? 'neutral' : 'primary'"
+          (click)="presenter.showCheckpointCommand.execute()"
+        />
+      }
+    }
+  </div>
+</header>

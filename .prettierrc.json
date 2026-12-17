@@ -1,0 +1,12 @@
+{
+  "singleQuote": true,
+  "printWidth": 100,
+  "semi": true,
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": ["apps/web/**/*.html", "libs/frontend/**/*.html"],
+      "options": { "parser": "angular" }
+    }
+  ]
+}

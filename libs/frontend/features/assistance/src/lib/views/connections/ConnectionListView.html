@@ -1,0 +1,24 @@
+<nav
+  class="connection-list flex min-w-0 flex-col gap-1.5"
+  [attr.aria-label]="presenter.loc.selectConnection"
+>
+  @for (card of presenter.cards(); track card.connection.id) {
+    <mosaik-button
+      class="block min-w-0"
+      [appearance]="card.selected ? 'outline' : 'plain'"
+      [icon]="card.icon"
+      [disabled]="presenter.busy()"
+      [attr.aria-pressed]="card.selected"
+      [attr.aria-label]="card.label + ' · ' + card.stateLabel"
+      (click)="presenter.selectCommand.execute(card.connection.id)"
+    >
+      <span slot="label" class="connection-content flex min-w-0 flex-wrap items-center gap-1">
+        <span class="connection-identity min-w-0 flex-1"
+          ><strong>{{ card.label }}</strong
+          ><span>{{ card.description }}</span></span
+        >
+        <mosaik-badge [label]="card.stateLabel" [variant]="card.variant" appearance="soft" />
+      </span>
+    </mosaik-button>
+  }
+</nav>

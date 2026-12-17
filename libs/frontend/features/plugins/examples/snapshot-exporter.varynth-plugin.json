@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "varynth.example.snapshot-exporter",
+    "version": "1.0.0",
+    "name": "Snapshot Exporter",
+    "description": "Returns the selected project snapshot as a JSON file for an explicit download.",
+    "apiVersion": 1,
+    "kind": "exporter",
+    "permissions": ["project:read", "file:write"]
+  },
+  "source": "export default function exportSnapshot(document) { return { file: { name: 'design-system.json', mediaType: 'application/json', content: JSON.stringify(document, null, 2) } }; }\n"
+}

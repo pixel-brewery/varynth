@@ -1,0 +1,175 @@
+@if (presenter.visible()) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-3">
+        <div>
+          <p class="eyebrow">{{ presenter.loc.selectedInput }}</p>
+          <h2>{{ presenter.loc.runTitle }}</h2>
+        </div>
+        <div class="run-fields grid min-w-0 gap-2">
+          <mosaik-select
+            [label]="presenter.loc.plugin"
+            [formField]="presenter.selectionForm.pluginId"
+            [disabled]="presenter.runCommand.isExecuting()"
+          >
+            @for (plugin of presenter.enabledPlugins(); track plugin.id) {
+              <mosaik-select-item
+                [label]="`${plugin.manifest.name} · ${plugin.manifest.version}`"
+                [value]="plugin.id"
+              />
+            }
+          </mosaik-select>
+          <mosaik-select
+            [label]="presenter.loc.project"
+            [formField]="presenter.selectionForm.projectId"
+            [disabled]="
+              presenter.runCommand.isExecuting() ||
+              presenter.loading() ||
+              presenter.projectListFailed()
+            "
+          >
+            @for (project of presenter.projects(); track project.id) {
+              <mosaik-select-item [label]="project.label" [value]="project.id" />
+            }
+          </mosaik-select>
+        </div>
+        @if (
+          presenter.loading() && (presenter.projectListFailed() || !presenter.projects().length)
+        ) {
+          <mosaik-busy-state role="status" [header]="presenter.loc.projectsLoading" />
+        } @else if (presenter.projectListFailed()) {
+          <mosaik-error-state
+            role="alert"
+            [header]="presenter.loc.projectListError"
+            [content]="presenter.loc.retryListHint"
+          >
+            <mosaik-button
+              slot="actions"
+              [label]="presenter.loc.refresh"
+              appearance="outline"
+              (click)="presenter.reloadCommand.execute()"
+            />
+          </mosaik-error-state>
+        } @else if (!presenter.projects().length) {
+          <mosaik-empty-state
+            [header]="presenter.loc.emptyProjects"
+            [content]="presenter.loc.emptyProjectsHint"
+          />
+        }
+        @if (presenter.selectedKind() === 'importer') {
+          <mosaik-filebox
+            [label]="presenter.loc.importerInput"
+            [accept]="['.json', 'application/json']"
+            [multiple]="false"
+            [disabled]="presenter.runCommand.isExecuting()"
+            (filesSelected)="presenter.chooseInputCommand.execute($event.files)"
+          />
+          <p class="supporting-copy">{{ presenter.loc.importerInputHint }}</p>
+          @if (presenter.input(); as input) {
+            <code class="fingerprint">{{ input.name }}</code>
+          }
+        }
+        <p class="product-copy">{{ presenter.runHint() }}</p>
+        @if (!presenter.supported) {
+          <mosaik-message variant="warning" [content]="presenter.loc.unavailable" />
+        }
+        <mosaik-divider />
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="supporting-copy">{{ presenter.loc.localOnly }}</span>
+          <div class="flex flex-wrap gap-1">
+            <mosaik-button
+              [label]="presenter.runLabel()"
+              icon="arrow-right"
+              variant="primary"
+              [appearance]="presenter.runAppearance()"
+              [disabled]="!presenter.runCommand.canExecute()"
+              [isBusy]="presenter.runCommand.isExecuting()"
+              (click)="presenter.runCommand.execute()"
+            />
+            @if (presenter.runCommand.isExecuting()) {
+              <mosaik-button
+                [label]="presenter.loc.cancel"
+                appearance="plain"
+                (click)="presenter.cancelCommand.execute()"
+              />
+            }
+          </div>
+        </div>
+        @if (presenter.runCommand.isExecuting()) {
+          <mosaik-busy-state role="status" [header]="presenter.loc.running" />
+        }
+        @if (presenter.notice(); as notice) {
+          <mosaik-message role="status" variant="info" [content]="notice" />
+        }
+        @if (presenter.proposal()) {
+          <mosaik-divider />
+          <section class="flex flex-col gap-2" aria-live="polite">
+            <h3>{{ presenter.loc.proposal }}</h3>
+            <p class="product-copy">{{ presenter.loc.proposalHint }}</p>
+            @if (!presenter.differences().length) {
+              <p class="supporting-copy">{{ presenter.loc.noChanges }}</p>
+            }
+            <div>
+              <mosaik-button
+                [label]="presenter.loc.review"
+                appearance="outline"
+                [disabled]="!presenter.reviewCommand.canExecute()"
+                (click)="presenter.reviewCommand.execute()"
+              />
+            </div>
+          </section>
+        }
+        @if (presenter.result()?.file; as file) {
+          <mosaik-divider />
+          <section class="flex flex-col gap-2" aria-live="polite">
+            <h3>{{ presenter.loc.exportResult }}</h3>
+            <p class="product-copy">{{ file.name }} · {{ file.mediaType }}</p>
+            <div>
+              <mosaik-button
+                [label]="presenter.loc.downloadResult"
+                icon="download"
+                appearance="outline"
+                (click)="presenter.downloadResultCommand.execute()"
+              />
+            </div>
+          </section>
+        }
+        @if (presenter.result()?.kind === 'check') {
+          <mosaik-divider />
+          <section class="flex flex-col gap-2">
+            <h3>{{ presenter.loc.diagnosticsTitle }}</h3>
+            @for (diagnostic of presenter.result()?.diagnostics ?? []; track $index) {
+              <mosaik-message
+                [variant]="
+                  diagnostic.severity === 'error'
+                    ? 'danger'
+                    : diagnostic.severity === 'warning'
+                      ? 'warning'
+                      : 'info'
+                "
+                [header]="
+                  diagnostic.severity === 'error'
+                    ? presenter.loc.diagnosticError
+                    : diagnostic.severity === 'warning'
+                      ? presenter.loc.diagnosticWarning
+                      : presenter.loc.diagnosticInfo
+                "
+                ><div slot="content">
+                  <p>{{ diagnostic.message }}</p>
+                  <code class="fingerprint">{{ diagnostic.code }}</code>
+                </div></mosaik-message
+              >
+              @if (diagnostic.path) {
+                <code class="fingerprint">{{ diagnostic.path }}</code>
+              }
+            } @empty {
+              <p class="product-copy">{{ presenter.loc.noDiagnostics }}</p>
+            }
+          </section>
+        }
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+} @else if (presenter.showActivateHint()) {
+  <mosaik-message variant="info" [content]="presenter.loc.activateHint" />
+}

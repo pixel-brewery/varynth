@@ -1,0 +1,15 @@
+{
+  "name": "frontend-plugins",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/features/plugins/src",
+  "projectType": "library",
+  "tags": ["scope:frontend", "type:feature"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config libs/frontend/features/plugins/vitest.config.mts"
+      }
+    }
+  }
+}

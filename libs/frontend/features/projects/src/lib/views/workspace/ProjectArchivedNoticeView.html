@@ -1,0 +1,15 @@
+@if (presenter.archived()) {
+  <div class="flex flex-wrap items-center gap-2">
+    <mosaik-message
+      [header]="presenter.loc.archived"
+      [content]="presenter.loc.archivedHint"
+      variant="warning"
+      class="min-w-0 flex-1"
+    /><mosaik-button
+      [label]="presenter.loc.restore"
+      appearance="outline"
+      [disabled]="!presenter.restoreCommand.canExecute()"
+      (click)="presenter.restoreCommand.execute()"
+    />
+  </div>
+}

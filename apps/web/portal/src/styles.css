@@ -1,0 +1,144 @@
+@layer theme,base,components,utilities;
+/* Preflight resets the outer hosts of shadow-DOM controls, including Mosaik's label margins and borders. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@pixel-brewery/mosaik-themes/tailwind/v4/soho';
+/* Soho requests Inter; the distribution's default CSS calls the same face Inter Variable. */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Inter;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-italic.woff2') format('woff2');
+}
+@source '../../../../libs/frontend';
+@theme {
+  --spacing: var(--mosaik-layout-space);
+}
+@layer base {
+  html,
+  body {
+    margin: 0;
+    min-width: 980px;
+    height: 100%;
+    overflow: hidden;
+    color: var(--mosaik-scheme-foreground);
+    background: var(--mosaik-scheme-background);
+    font: var(--mosaik-typography-body2);
+  }
+  html[theme-mode='dark'] {
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+mosaik-icon {
+  display: inline-flex;
+}
+mosaik-badge {
+  flex-shrink: 0;
+}
+@utility type-title {
+  font: var(--mosaik-typography-headline4);
+}
+@utility type-display {
+  font: var(--mosaik-typography-headline2);
+}
+@utility type-brand {
+  font: var(--mosaik-typography-headline5);
+}
+@utility type-heading {
+  font: var(--mosaik-typography-headline6);
+}
+@utility type-subtitle {
+  font: var(--mosaik-typography-subtitle2);
+}
+@utility type-caption {
+  font: var(--mosaik-typography-caption);
+}
+@utility type-eyebrow {
+  font: var(--mosaik-typography-overline);
+}
+@utility muted {
+  color: var(--mosaik-scheme-lowlight);
+}
+/* Shared workspace layout and semantic text roles. Mosaik owns the component surfaces. */
+.product-page {
+  padding: calc(var(--mosaik-layout-space) * 4);
+  max-width: calc(var(--mosaik-layout-space) * 200);
+  margin: 0 auto;
+}
+.product-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: calc(var(--mosaik-layout-space) * 3);
+  margin-bottom: calc(var(--mosaik-layout-space) * 4);
+}
+.product-heading h1 {
+  font: var(--mosaik-typography-headline3);
+}
+.product-heading .eyebrow {
+  margin-bottom: var(--mosaik-layout-space);
+}
+.product-heading p:not(.eyebrow) {
+  max-width: calc(var(--mosaik-layout-space) * 85);
+  font: var(--mosaik-typography-body2);
+  color: var(--mosaik-scheme-lowlight);
+  margin-top: calc(var(--mosaik-layout-space) * 1.5);
+}
+.eyebrow {
+  font: var(--mosaik-typography-overline);
+  color: var(--mosaik-scheme-lowlight);
+}
+.title-dot {
+  color: var(--mosaik-scheme-middlelight);
+}
+.product-card {
+  min-width: 0;
+}
+.product-card h2 {
+  font: var(--mosaik-typography-headline5);
+}
+.product-card h3 {
+  font: var(--mosaik-typography-subtitle1);
+}
+.product-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mosaik-layout-space);
+  flex-wrap: wrap;
+  margin-top: calc(var(--mosaik-layout-space) * 2);
+}
+.product-card-footer > span,
+.product-card-footer > p {
+  font: var(--mosaik-typography-caption);
+  color: var(--mosaik-scheme-lowlight);
+  max-width: 65%;
+}
+@container workspace (max-width:850px) {
+  .product-page {
+    padding: calc(var(--mosaik-layout-space) * 3);
+  }
+  .product-heading {
+    flex-wrap: wrap;
+  }
+}

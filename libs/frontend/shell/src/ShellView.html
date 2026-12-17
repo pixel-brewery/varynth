@@ -1,0 +1,237 @@
+<mosaik-split
+  mosaikPane="sidebar"
+  position="17%"
+  class="shell-layout"
+  [class.macos-desktop]="presenter.isMacDesktop"
+>
+  <aside slot="start" class="sidebar flex flex-col gap-2 p-1.5">
+    @if (presenter.isMacDesktop) {
+      <div class="native-window-controls" aria-hidden="true"></div>
+    }
+    <div class="sidebar-brand flex shrink-0 flex-col items-start gap-1.5 px-1.5 pb-1.5">
+      <div class="flex items-center gap-1">
+        <mosaik-image class="h-3.5 w-3.5 shrink-0" src="/mark.svg" alt="" [showPending]="false" />
+        <span class="[font:var(--mosaik-typography-headline5)]">varynth.</span>
+      </div>
+      <mosaik-badge [label]="presenter.loc.local" appearance="soft" size="small" />
+    </div>
+
+    <nav [attr.aria-label]="presenter.loc.areas" class="sidebar-body flex flex-col gap-1">
+      <p class="px-1.5 [font:var(--mosaik-typography-overline)]">
+        {{ presenter.loc.areas }}
+      </p>
+      <mosaik-menu>
+        @for (item of presenter.globalNav(); track item.path) {
+          <mosaik-menu-item
+            size="small"
+            [label]="item.name"
+            [icon]="item.icon"
+            [isActive]="item.active"
+            [attr.aria-current]="item.active ? 'page' : null"
+            (click)="presenter.navigate.execute(item.path)"
+          />
+        }
+      </mosaik-menu>
+
+      <mosaik-divider />
+      @if (presenter.selected(); as project) {
+        <p
+          class="truncate px-1.5 [font:var(--mosaik-typography-overline)]"
+          [attr.title]="project.name"
+        >
+          {{ project.name }}
+        </p>
+        @for (group of presenter.projectGroups(); track $index) {
+          <mosaik-menu [class.ms-1]="group.nested">
+            @for (item of group.items; track item.path) {
+              <mosaik-menu-item
+                size="small"
+                [label]="item.name"
+                [icon]="item.icon"
+                [isActive]="item.active"
+                [attr.title]="item.name"
+                [attr.aria-current]="item.active ? 'page' : null"
+                (click)="presenter.navigate.execute(item.path)"
+              >
+                @if (item.count !== undefined) {
+                  <mosaik-badge
+                    slot="end"
+                    size="small"
+                    appearance="soft"
+                    [label]="item.count.toString()"
+                  />
+                }
+              </mosaik-menu-item>
+            }
+          </mosaik-menu>
+        }
+        @if (presenter.navigationNote(); as note) {
+          <p class="px-1.5 [font:var(--mosaik-typography-caption)]">{{ note }}</p>
+        }
+      } @else {
+        <div class="flex flex-col gap-0.5 px-1.5 py-1">
+          <p class="[font:var(--mosaik-typography-caption)]">
+            {{ presenter.loc.note }}
+          </p>
+          <p class="[font:var(--mosaik-typography-caption)]">
+            {{ presenter.loc.noteDetail }}
+          </p>
+        </div>
+      }
+
+      <p class="mt-1 px-1.5 [font:var(--mosaik-typography-overline)]">
+        {{ presenter.loc.tools }}
+      </p>
+      <mosaik-menu>
+        @for (item of presenter.extras(); track item.path) {
+          <mosaik-menu-item
+            size="small"
+            [label]="item.name"
+            [icon]="item.icon"
+            [isActive]="item.active"
+            [attr.aria-current]="item.active ? 'page' : null"
+            (click)="presenter.navigate.execute(item.path)"
+          />
+        }
+      </mosaik-menu>
+    </nav>
+
+    <div class="flex shrink-0 flex-col gap-1">
+      @if (presenter.adVisible()) {
+        <mosaik-card appearance="outline" class="min-w-0">
+          <mosaik-card-content>
+            <div class="flex min-w-0 flex-col gap-1">
+              <div class="flex items-center justify-between gap-0.5">
+                <p class="[font:var(--mosaik-typography-caption)]">
+                  {{ presenter.loc.ad }}
+                </p>
+                <mosaik-button
+                  appearance="plain"
+                  variant="neutral"
+                  size="tiny"
+                  icon="clear"
+                  [attr.aria-label]="presenter.loc.adClose"
+                  (click)="presenter.dismissAd.execute()"
+                />
+              </div>
+              <p class="flex items-center gap-1 [font:var(--mosaik-typography-body2)]">
+                <mosaik-icon [icon]="presenter.ad().icon" size="small" />
+                {{ presenter.ad().name }}
+              </p>
+              <p class="[font:var(--mosaik-typography-caption)]">
+                {{ presenter.ad().text }}
+              </p>
+            </div>
+          </mosaik-card-content>
+          <mosaik-card-actions>
+            <mosaik-anchor
+              appearance="plain"
+              icon="arrow-right"
+              [label]="presenter.loc.adOpen"
+              [href]="'https://beta.mosaik.breadstone.de/components/' + presenter.ad().slug"
+              target="_blank"
+              rel="noopener noreferrer"
+            />
+          </mosaik-card-actions>
+        </mosaik-card>
+      }
+
+      <mosaik-divider />
+      <nav [attr.aria-label]="presenter.loc.workspaceSettings">
+        <mosaik-menu>
+          <mosaik-menu-item
+            size="small"
+            [label]="presenter.loc.settings"
+            icon="settings"
+            [isActive]="presenter.title() === presenter.loc.settings"
+            [attr.aria-current]="presenter.title() === presenter.loc.settings ? 'page' : null"
+            (click)="presenter.navigate.execute('/settings')"
+          />
+          <mosaik-menu-item
+            size="small"
+            [label]="presenter.loc.foundations"
+            icon="contrast"
+            [isActive]="presenter.title() === presenter.loc.foundations"
+            [attr.aria-current]="presenter.title() === presenter.loc.foundations ? 'page' : null"
+            (click)="presenter.navigate.execute('/foundations')"
+          />
+        </mosaik-menu>
+      </nav>
+      <p class="flex items-center gap-1 px-1.5 [font:var(--mosaik-typography-caption)]">
+        <mosaik-dot fill="full" variant="success" size="tiny" aria-hidden="true" />
+        {{ presenter.loc.local }}
+      </p>
+    </div>
+  </aside>
+
+  <div slot="end" class="shell-content">
+    <header class="topbar">
+      <nav class="breadcrumb" [attr.aria-label]="presenter.loc.breadcrumb">
+        <mosaik-breadcrumb class="min-w-0 max-w-full">
+          <mosaik-breadcrumb-item
+            class="workspace-crumb"
+            [label]="presenter.workspaceName()"
+            [attr.title]="presenter.workspaceName()"
+            routerLink="/projects"
+            underline="hover"
+          />
+          @if (presenter.breadcrumbProject(); as project) {
+            <mosaik-breadcrumb-item
+              class="project-crumb"
+              [label]="project.label"
+              [attr.title]="project.label"
+              [routerLink]="project.href"
+              underline="hover"
+            />
+          }
+          <mosaik-breadcrumb-item
+            class="current-crumb"
+            [label]="presenter.title()"
+            [isActive]="true"
+            underline="never"
+            aria-current="page"
+          />
+        </mosaik-breadcrumb>
+      </nav>
+      <div class="topbar-end flex shrink-0 items-center gap-1">
+        @if (presenter.eventStatus() === 'disconnected') {
+          <mosaik-badge
+            role="status"
+            variant="warning"
+            appearance="soft"
+            size="small"
+            [label]="presenter.loc.connectionLost"
+          />
+          <mosaik-button
+            [label]="presenter.loc.retryConnection"
+            appearance="plain"
+            variant="neutral"
+            size="small"
+            [disabled]="!presenter.retryEvents.canExecute()"
+            (click)="presenter.retryEvents.execute()"
+          />
+        }
+        <span class="surface-note [font:var(--mosaik-typography-caption)]"
+          >{{ presenter.surface }} · {{ presenter.loc.local }}</span
+        >
+        <mosaik-button
+          [label]="presenter.loc.account"
+          appearance="plain"
+          variant="neutral"
+          size="small"
+          (click)="presenter.navigate.execute('/account')"
+        />
+        <mosaik-button
+          [icon]="presenter.mode() === 'light' ? 'moon' : 'sun'"
+          [attr.aria-label]="presenter.loc.mode"
+          appearance="plain"
+          variant="neutral"
+          size="small"
+          (click)="presenter.toggleMode.execute()"
+        />
+      </div>
+    </header>
+    <mosaik-divider class="shrink-0" />
+    <main class="shell-main"><router-outlet /></main>
+  </div>
+</mosaik-split>

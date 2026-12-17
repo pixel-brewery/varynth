@@ -1,0 +1,35 @@
+.product-page {
+  max-width: calc(var(--mosaik-layout-space) * 200);
+}
+.product-heading {
+  margin-bottom: var(--mosaik-layout-space);
+}
+.eyebrow {
+  margin-bottom: var(--mosaik-layout-space);
+  font: var(--mosaik-typography-overline);
+}
+h1 {
+  font: var(--mosaik-typography-headline3);
+  overflow-wrap: anywhere;
+}
+h2 {
+  font: var(--mosaik-typography-headline5);
+  overflow-wrap: anywhere;
+}
+h3 {
+  font: var(--mosaik-typography-subtitle1);
+  overflow-wrap: anywhere;
+}
+.heading-copy {
+  max-width: calc(var(--mosaik-layout-space) * 85);
+  margin-top: calc(var(--mosaik-layout-space) * 1.5);
+}
+.heading-copy,
+.product-copy {
+  font: var(--mosaik-typography-body2);
+  overflow-wrap: anywhere;
+}
+.supporting-copy {
+  font: var(--mosaik-typography-caption);
+  overflow-wrap: anywhere;
+}

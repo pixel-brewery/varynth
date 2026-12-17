@@ -1,0 +1,49 @@
+@if (presenter.proposal(); as proposal) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content slot="content">
+      <div class="flex min-w-0 flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <h2 class="[font:var(--mosaik-typography-headline6)]">
+            {{ presenter.loc.proposal }}
+          </h2>
+          <mosaik-badge
+            [label]="`${presenter.loc.draftBase} ${proposal.baseRevision}`"
+            appearance="soft"
+            variant="warning"
+          />
+        </div>
+        <p>{{ proposal.message }}</p>
+        @if (presenter.stale()) {
+          <mosaik-message [header]="presenter.loc.proposalStale" variant="warning" />
+        }
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.differences().changeCount }}
+          {{ presenter.loc.changedValues }}
+        </p>
+        <varynth-definition-diff
+          [differences]="presenter.differences()"
+          [before]="presenter.loc.before"
+          [after]="presenter.loc.after"
+        />
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.limitedDiff }}
+        </p>
+      </div>
+    </mosaik-card-content>
+    <mosaik-card-actions slot="actions">
+      <mosaik-button
+        [label]="presenter.loc.saveProposal"
+        variant="primary"
+        appearance="solid"
+        [disabled]="!presenter.saveCommand.canExecute()"
+        [isBusy]="presenter.saveCommand.isExecuting()"
+        (click)="presenter.saveCommand.execute()"
+      />
+      <mosaik-button
+        [label]="presenter.loc.discardProposal"
+        appearance="plain"
+        (click)="presenter.discardCommand.execute()"
+      />
+    </mosaik-card-actions>
+  </mosaik-card>
+}

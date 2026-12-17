@@ -1,0 +1,30 @@
+<div class="grid min-w-0 place-items-center">
+  <mosaik-image
+    class="col-start-1 row-start-1"
+    [projectPreview]="artifactId()"
+    [projectId]="projectId()"
+    [revision]="revision()"
+    #image="projectPreview"
+    [alt]="name()"
+    fit="contain"
+    width="100%"
+    [height]="height()"
+    [showEmpty]="false"
+    [showFailed]="false"
+    [showPending]="false"
+  />
+  @if (image.state() === 'loading') {
+    <mosaik-busy-state
+      class="col-start-1 row-start-1"
+      role="status"
+      [header]="loc.previewLoading"
+    />
+  } @else if (image.state() === 'failed') {
+    <mosaik-error-state
+      class="col-start-1 row-start-1"
+      role="alert"
+      iconSize="small"
+      [content]="loc.previewUnavailable"
+    />
+  }
+</div>

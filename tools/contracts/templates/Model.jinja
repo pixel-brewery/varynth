@@ -1,0 +1,17 @@
+{% for dependency in model.imports -%}
+import type { {{ dependency.name }} } from './{{ dependency.name }}';
+{% endfor -%}
+{% if model.imports %}
+{% endif -%}
+{% if model.type_alias is not none -%}
+export type {{ model.name }} = {{ model.type_alias }};
+{% else -%}
+export interface {{ model.name }} {
+{% for field in model.fields -%}
+{{ "  " }}{{ field.name | ts_string }}{% if field.optional %}?{% endif %}: {{ field.type }};
+{% endfor -%}
+{% if model.index_signature_type -%}
+{{ "  " }}[key: string]: {{ model.index_signature_type }};
+{% endif -%}
+}
+{% endif -%}

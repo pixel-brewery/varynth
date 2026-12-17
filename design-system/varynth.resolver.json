@@ -1,0 +1,37 @@
+{
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "tokens/soho-base.tokens.json"
+        }
+      ]
+    }
+  },
+  "version": "2025.10",
+  "modifiers": {
+    "theme": {
+      "default": "light",
+      "contexts": {
+        "dark": [
+          {
+            "$ref": "tokens/soho-dark.tokens.json"
+          }
+        ],
+        "light": [
+          {
+            "$ref": "tokens/soho-light.tokens.json"
+          }
+        ]
+      }
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    }
+  ]
+}

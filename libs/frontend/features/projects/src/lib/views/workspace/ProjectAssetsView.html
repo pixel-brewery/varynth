@@ -1,0 +1,118 @@
+@if (presenter.project(); as project) {
+  <div class="flex flex-wrap items-center justify-between gap-1">
+    <mosaik-badge
+      [label]="`${presenter.matching().length} ${presenter.loc.assets}`"
+      size="small"
+      appearance="soft"
+    />
+    <mosaik-searchbox
+      class="w-29"
+      size="small"
+      [placeholder]="presenter.loc.searchAssets"
+      [attr.aria-label]="presenter.loc.searchAssets"
+      [formField]="presenter.searchForm.query"
+    />
+  </div>
+  <div
+    class="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_calc(var(--mosaik-layout-space)*34)]"
+  >
+    <div class="grid min-w-0 gap-2 md:grid-cols-2">
+      @for (asset of presenter.visible(); track asset.id) {
+        <mosaik-card class="block min-w-0">
+          <mosaik-card-content slot="content">
+            <div class="flex min-w-0 flex-col gap-2">
+              @if (asset.previewable) {
+                <varynth-project-raster-preview
+                  class="min-w-0"
+                  [artifactId]="asset.id"
+                  [projectId]="project.id"
+                  [revision]="project.currentRevision"
+                  [name]="asset.name"
+                  height="160px"
+                />
+              } @else {
+                <mosaik-empty-state
+                  icon="folder-open"
+                  iconSize="small"
+                  [content]="presenter.loc.previewDownloadOnly"
+                />
+              }
+              <div class="flex flex-wrap items-start justify-between gap-1">
+                <h2 class="break-all [font:var(--mosaik-typography-subtitle2)]">
+                  {{ asset.name }}
+                </h2>
+                <mosaik-badge [label]="asset.mediaType" size="small" appearance="soft" />
+                @if (presenter.selected()?.id === asset.id) {
+                  <mosaik-badge [label]="presenter.loc.selected" size="small" appearance="soft" />
+                }
+              </div>
+              <code class="break-all [font:var(--mosaik-typography-caption)]">{{
+                asset.path
+              }}</code>
+            </div>
+          </mosaik-card-content>
+          <mosaik-card-actions slot="actions">
+            <mosaik-button
+              size="small"
+              [label]="presenter.loc.details"
+              appearance="plain"
+              [attr.aria-pressed]="presenter.selected()?.id === asset.id"
+              (click)="presenter.selectCommand.execute(asset.id)"
+            />
+            <mosaik-button
+              size="small"
+              icon="download"
+              [label]="presenter.loc.download"
+              appearance="plain"
+              [disabled]="!presenter.downloadCommand.canExecute()"
+              (click)="
+                presenter.downloadCommand.execute({
+                  kind: 'asset',
+                  artifactId: asset.id,
+                  path: asset.path,
+                })
+              "
+            />
+          </mosaik-card-actions>
+        </mosaik-card>
+      } @empty {
+        <mosaik-empty-state
+          [header]="presenter.rows().length ? presenter.loc.noResults : presenter.loc.noAssets"
+          [content]="
+            presenter.rows().length ? presenter.loc.noResultsHint : presenter.loc.assetDownloadHint
+          "
+        />
+      }
+      @if (presenter.matching().length > presenter.visible().length) {
+        <mosaik-button
+          size="small"
+          [label]="presenter.loc.moreAssets"
+          appearance="outline"
+          (click)="presenter.moreCommand.execute()"
+        />
+      }
+    </div>
+    <varynth-asset-detail class="contents" />
+  </div>
+  <mosaik-expander [header]="presenter.loc.originals">
+    @for (original of project.document.sourceRefs; track original.id) {
+      <div class="flex min-w-0 flex-wrap items-center justify-between gap-1 py-1">
+        <code class="break-all [font:var(--mosaik-typography-caption)]">{{ original.path }}</code>
+        <mosaik-button
+          size="small"
+          [label]="presenter.loc.downloadOriginal"
+          icon="download"
+          appearance="plain"
+          [disabled]="!presenter.downloadCommand.canExecute()"
+          (click)="
+            presenter.downloadCommand.execute({
+              kind: 'original',
+              artifactId: original.id,
+              path: original.path,
+            })
+          "
+        />
+      </div>
+    }
+  </mosaik-expander>
+}

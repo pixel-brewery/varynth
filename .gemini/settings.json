@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "mosaik": {
+      "command": "yarn",
+      "args": ["exec", "mosaik-mcp"],
+      "cwd": ".",
+      "timeout": 60000
+    }
+  },
+  "context": {
+    "fileName": ["AGENTS.md", "GEMINI.md"]
+  }
+}

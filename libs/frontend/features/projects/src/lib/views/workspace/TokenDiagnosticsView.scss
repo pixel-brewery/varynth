@@ -1,0 +1,28 @@
+.resolution-diagnostics {
+  flex: none;
+  min-height: 0;
+  max-height: min(25dvh, calc(var(--mosaik-layout-space) * 22));
+  overflow: auto;
+  margin-bottom: var(--mosaik-layout-space);
+  scrollbar-width: thin;
+}
+.resolution-diagnostic-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--mosaik-typography-caption);
+}
+.resolution-diagnostic-list li {
+  padding: var(--mosaik-layout-space);
+  overflow-wrap: anywhere;
+}
+.resolution-diagnostic-list p {
+  margin: calc(var(--mosaik-layout-space) * 0.5) 0;
+}
+.resolution-diagnostic-list code {
+  white-space: normal;
+}
+.resolution-diagnostic-hint {
+  font: var(--mosaik-typography-caption);
+  margin: var(--mosaik-layout-space);
+}

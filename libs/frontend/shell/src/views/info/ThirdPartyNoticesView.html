@@ -1,0 +1,15 @@
+<mosaik-divider />
+<div>
+  <mosaik-button
+    [label]="presenter.loc.notices"
+    appearance="plain"
+    variant="neutral"
+    size="small"
+    [isBusy]="presenter.downloadCommand.isExecuting()"
+    [disabled]="!presenter.downloadCommand.canExecute()"
+    (click)="presenter.downloadCommand.execute()"
+  />
+</div>
+@if (presenter.error()) {
+  <mosaik-message role="alert" [header]="presenter.loc.noticesError" variant="danger" />
+}

@@ -1,0 +1,136 @@
+@if (presenter.loading() && !presenter.projects().length) {
+  <mosaik-busy-state role="status" [header]="presenter.loc.loading" />
+} @else if (presenter.error(); as error) {
+  <mosaik-error-state role="alert" [header]="presenter.loc.error" [content]="error">
+    <mosaik-button
+      slot="actions"
+      [label]="presenter.loc.refresh"
+      appearance="outline"
+      (click)="presenter.reload.execute()"
+    />
+  </mosaik-error-state>
+} @else if (!presenter.projects().length) {
+  <mosaik-empty-state
+    [header]="presenter.searching() ? presenter.loc.noResults : presenter.loc.emptyProjects"
+    [content]="
+      presenter.searching() ? presenter.loc.noResultsHint : presenter.loc.emptyProjectsHint
+    "
+  >
+    @if (!presenter.searching()) {
+      <mosaik-button
+        slot="actions"
+        size="small"
+        [label]="presenter.loc.discoverImport"
+        icon="arrow-right"
+        appearance="outline"
+        (click)="presenter.importProject.execute()"
+      />
+    }
+  </mosaik-empty-state>
+}
+
+@if (presenter.projects().length) {
+  <div class="project-grid grid items-stretch gap-2.5" [attr.aria-busy]="presenter.loading()">
+    @for (project of presenter.projects(); track project.id) {
+      <mosaik-card appearance="outline" class="min-w-0">
+        <mosaik-card-header>
+          <h3 class="[overflow-wrap:anywhere] [font:var(--mosaik-typography-headline5)]">
+            {{ project.name }}
+          </h3>
+          <mosaik-badge
+            slot="suffix"
+            size="small"
+            appearance="soft"
+            [label]="project.archivedAt ? presenter.loc.archived : presenter.loc.local"
+            [variant]="project.archivedAt ? 'warning' : 'neutral'"
+          />
+        </mosaik-card-header>
+        <mosaik-card-content>
+          <div class="flex min-w-0 flex-col gap-1">
+            <code class="[overflow-wrap:anywhere]">{{ project.namespace }}</code>
+            <p class="[font:var(--mosaik-typography-caption)]">
+              {{ presenter.loc.revision }} {{ project.currentRevision }} ·
+              {{ presenter.loc.projectPackage }}
+            </p>
+            <p class="[font:var(--mosaik-typography-caption)]">
+              {{ presenter.loc.updated }} {{ project.updatedAt | date: 'dd.MM.yyyy' }}
+            </p>
+            @if (project.archivedAt) {
+              <p class="[font:var(--mosaik-typography-caption)]">
+                {{ presenter.loc.deleteHoldHint }}
+              </p>
+            }
+          </div>
+        </mosaik-card-content>
+        <mosaik-card-actions>
+          <div class="flex flex-wrap gap-1">
+            <mosaik-button
+              size="small"
+              [label]="presenter.loc.open"
+              icon="arrow-right"
+              appearance="outline"
+              [attr.aria-label]="presenter.loc.open + ': ' + project.name"
+              (click)="presenter.open.execute(project.id)"
+            />
+            @if (!project.archivedAt) {
+              <mosaik-button
+                size="small"
+                [label]="presenter.loc.duplicate"
+                appearance="plain"
+                [disabled]="!presenter.duplicate.canExecute()"
+                (click)="presenter.duplicate.execute(project)"
+              />
+            }
+            <mosaik-button
+              size="small"
+              [label]="project.archivedAt ? presenter.loc.restore : presenter.loc.archive"
+              appearance="plain"
+              [disabled]="!presenter.toggleArchive.canExecute()"
+              (click)="presenter.toggleArchive.execute(project)"
+            />
+            @if (project.archivedAt) {
+              <mosaik-press-button
+                size="small"
+                icon="trash"
+                variant="danger"
+                appearance="outline"
+                [label]="presenter.loc.deleteProject"
+                [attr.aria-label]="
+                  presenter.loc.deleteProject +
+                  ': ' +
+                  project.name +
+                  '. ' +
+                  presenter.loc.deleteHoldHint
+                "
+                [duration]="presenter.deleteHoldDuration"
+                [disabled]="!presenter.deleteProject.canExecute()"
+                [isBusy]="presenter.deletingId() === project.id"
+                (pressed)="presenter.deleteProject.execute(project)"
+              />
+            }
+          </div>
+        </mosaik-card-actions>
+      </mosaik-card>
+    }
+
+    @if (!presenter.searching()) {
+      <mosaik-card appearance="soft" variant="neutral" class="min-w-0">
+        <mosaik-card-header>
+          <h3 class="[font:var(--mosaik-typography-headline5)]">
+            {{ presenter.loc.bringYourSystem }}
+          </h3>
+        </mosaik-card-header>
+        <mosaik-card-content [text]="presenter.loc.importSourcesHint" />
+        <mosaik-card-actions>
+          <mosaik-button
+            size="small"
+            [label]="presenter.loc.discoverImport"
+            icon="arrow-right"
+            appearance="outline"
+            (click)="presenter.importProject.execute()"
+          />
+        </mosaik-card-actions>
+      </mosaik-card>
+    }
+  </div>
+}

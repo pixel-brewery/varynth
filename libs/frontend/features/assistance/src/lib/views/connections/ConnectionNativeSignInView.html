@@ -1,0 +1,113 @@
+@if (presenter.selected(); as connection) {
+  <section class="flex min-w-0 flex-col gap-2">
+    <h3>{{ presenter.loc.nativeHeading }}</h3>
+    <p class="product-copy">{{ presenter.loc.nativeHint }}</p>
+    <mosaik-message
+      [variant]="connection.id === 'codex-native' ? 'warning' : 'info'"
+      [content]="
+        connection.id === 'codex-native' ? presenter.loc.codexScope : presenter.loc.claudeScope
+      "
+    />
+    <div class="flex flex-wrap gap-1">
+      @if (connection.id === 'codex-native') {
+        <mosaik-button
+          [label]="presenter.loc.loginDevice"
+          variant="primary"
+          appearance="solid"
+          [disabled]="!presenter.loginCommand.canExecute()"
+          [isBusy]="presenter.loginCommand.isExecuting()"
+          (click)="presenter.loginCommand.execute('chatgpt-device')"
+        />
+      } @else {
+        <mosaik-button
+          [label]="presenter.loc.loginSubscription"
+          variant="primary"
+          appearance="solid"
+          [disabled]="!presenter.loginCommand.canExecute()"
+          [isBusy]="presenter.loginCommand.isExecuting()"
+          (click)="presenter.loginCommand.execute('subscription')"
+        />
+        <mosaik-button
+          [label]="presenter.loc.loginConsole"
+          appearance="outline"
+          [disabled]="!presenter.loginCommand.canExecute()"
+          (click)="presenter.loginCommand.execute('console')"
+        />
+      }
+      <mosaik-button
+        [label]="presenter.loc.check"
+        appearance="plain"
+        [disabled]="!presenter.checkCommand.canExecute()"
+        [isBusy]="presenter.checkCommand.isExecuting()"
+        (click)="presenter.checkCommand.execute()"
+      />
+    </div>
+  </section>
+  @if (presenter.auth(); as auth) {
+    <mosaik-divider />
+    <section class="flex min-w-0 flex-col gap-2" aria-live="polite">
+      <h3>{{ presenter.authLabel() }}</h3>
+      @if (auth.interaction; as interaction) {
+        <p class="product-copy">{{ presenter.loc.loginHint }}</p>
+        @if (interaction.url; as url) {
+          <mosaik-anchor
+            [href]="url"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-varynth-external="native-auth"
+            [attr.data-varynth-auth-operation]="auth.operationId"
+            [label]="presenter.loc.openLogin"
+          />
+        }
+        @if (interaction.code; as code) {
+          <p class="device-code">
+            {{ presenter.loc.deviceCode }}: <code>{{ code }}</code>
+          </p>
+        }
+        @if (presenter.authField()) {
+          <mosaik-passwordbox
+            [label]="presenter.loc.responseCode"
+            [autocomplete]="false"
+            [readonly]="presenter.busy()"
+            [formField]="presenter.responseForm.code"
+            (keydown.enter)="presenter.respondCommand.execute()"
+          />
+          <div>
+            <mosaik-button
+              [label]="presenter.loc.submitResponse"
+              appearance="outline"
+              [disabled]="!presenter.respondCommand.canExecute()"
+              [isBusy]="presenter.respondCommand.isExecuting()"
+              (click)="presenter.respondCommand.execute()"
+            />
+          </div>
+        }
+        @if (presenter.multipleAuthFields()) {
+          <mosaik-message variant="warning" [content]="presenter.loc.unsupportedInteraction" />
+        }
+      }
+      @if (presenter.authFailure(); as failure) {
+        <mosaik-message variant="danger" [content]="failure" />
+      }
+      @if (auth.state === 'cancelled') {
+        <p class="product-copy">{{ presenter.loc.loginEndedHint }}</p>
+      }
+      <div class="flex flex-wrap gap-1">
+        <mosaik-button
+          [label]="presenter.loc.refreshLogin"
+          appearance="outline"
+          [disabled]="!presenter.refreshCommand.canExecute()"
+          [isBusy]="presenter.refreshCommand.isExecuting()"
+          (click)="presenter.refreshCommand.execute()"
+        />
+        <mosaik-button
+          [label]="presenter.loc.cancelLogin"
+          appearance="plain"
+          [disabled]="!presenter.cancelCommand.canExecute()"
+          [isBusy]="presenter.cancelCommand.isExecuting()"
+          (click)="presenter.cancelCommand.execute()"
+        />
+      </div>
+    </section>
+  }
+}

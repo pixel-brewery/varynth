@@ -1,0 +1,139 @@
+<aside class="min-w-0" [attr.aria-label]="presenter.loc.activeContext">
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2">
+        <div>
+          <p class="eyebrow">{{ presenter.loc.activeContext }}</p>
+          <h2>{{ presenter.context()?.name ?? presenter.loc.contextEmpty }}</h2>
+        </div>
+        @if (presenter.contextSummary(); as summary) {
+          <div class="flex flex-wrap gap-1">
+            <mosaik-badge
+              [label]="`${summary.tokenSets} ${presenter.loc.tokenSets}`"
+              appearance="soft"
+            /><mosaik-badge
+              [label]="`${summary.components} ${presenter.loc.components}`"
+              appearance="soft"
+            /><mosaik-badge
+              [label]="`${summary.documents} ${presenter.loc.documents}`"
+              appearance="soft"
+            />
+          </div>
+        }
+        <mosaik-select
+          [label]="presenter.loc.project"
+          [placeholder]="presenter.loc.noSelection"
+          [formField]="presenter.form.projectId"
+          [disabled]="presenter.busy()"
+        >
+          @for (project of presenter.projects(); track project.id) {
+            <mosaik-select-item [value]="project.id" [label]="project.name" />
+          }
+        </mosaik-select>
+        @if (presenter.projectsLoaded() && !presenter.projects().length && !presenter.reloading()) {
+          <mosaik-empty-state
+            [header]="presenter.loc.contextEmpty"
+            [content]="presenter.loc.noProjectsHint"
+          >
+            <mosaik-button
+              slot="actions"
+              [label]="presenter.loc.openProjects"
+              appearance="outline"
+              (click)="presenter.openProjectsCommand.execute()"
+            />
+          </mosaik-empty-state>
+        }
+        <div class="context-actions flex flex-col items-start gap-1">
+          <mosaik-button
+            [label]="
+              presenter.editedJson() ? presenter.loc.replaceWorking : presenter.loc.useWorkingCopy
+            "
+            appearance="outline"
+            [disabled]="!presenter.useWorkingCommand.canExecute()"
+            (click)="presenter.useWorkingCommand.execute()"
+          />
+          <mosaik-button
+            [label]="
+              presenter.editedJson() ? presenter.loc.useSavedReplace : presenter.loc.useSaved
+            "
+            appearance="plain"
+            [disabled]="!presenter.useSavedCommand.canExecute()"
+            [isBusy]="presenter.useSavedCommand.isExecuting()"
+            (click)="presenter.useSavedCommand.execute()"
+          />
+        </div>
+        @if (presenter.context(); as context) {
+          <mosaik-divider />
+          <div class="source-note flex min-w-0 items-start gap-1">
+            <mosaik-icon icon="link" />
+            <div>
+              <p class="supporting-copy">{{ presenter.loc.revision }}</p>
+              <strong>{{ context.baseRevision }}</strong>
+              <p class="supporting-copy">
+                {{
+                  context.source === 'working-copy'
+                    ? presenter.loc.currentDraft
+                    : presenter.loc.savedContext
+                }}
+              </p>
+            </div>
+          </div>
+          @if (context.source === 'saved') {
+            <p class="supporting-copy">{{ presenter.loc.savedExcludesDraft }}</p>
+          }
+        } @else {
+          <p class="supporting-copy">{{ presenter.loc.contextEmptyHint }}</p>
+        }
+        @if (presenter.contextProjectMismatch()) {
+          <mosaik-message variant="warning" [content]="presenter.loc.contextProjectMismatch" />
+        }
+        @if (presenter.contextChanged()) {
+          <mosaik-message variant="warning" [content]="presenter.loc.contextChanged" />
+        }
+        @if (presenter.workingBlocked()) {
+          <mosaik-message variant="warning" [content]="presenter.loc.workingBlocked" />
+        }
+        @if (presenter.invalidJson()) {
+          <mosaik-message variant="warning" [content]="presenter.loc.invalidJson" />
+        }
+        @if (presenter.contextOverLimit()) {
+          <mosaik-message variant="warning" [content]="presenter.loc.contextLimit" />
+        }
+        <mosaik-divider />
+        <section class="flex min-w-0 flex-col gap-2">
+          <h3>{{ presenter.loc.execution }}</h3>
+          <mosaik-select
+            [label]="presenter.loc.provider"
+            [placeholder]="presenter.loc.providerPlaceholder"
+            [disabled]="presenter.busy()"
+            [formField]="presenter.form.connectionId"
+          >
+            @for (connection of presenter.connectionOptions(); track connection.id) {
+              <mosaik-select-item
+                [value]="connection.id"
+                [label]="`${connection.label} · ${connection.stateLabel}`"
+                [disabled]="!connection.explain && !connection.proposal"
+              />
+            }
+          </mosaik-select>
+          @if (presenter.connectionMissing()) {
+            <mosaik-message variant="info" [content]="presenter.loc.missingConnection" />
+          }
+          <mosaik-textbox
+            [label]="presenter.loc.model"
+            [placeholder]="presenter.loc.modelPlaceholder"
+            [readonly]="presenter.busy()"
+            [formField]="presenter.form.model"
+          />
+          <p class="supporting-copy">{{ presenter.loc.modelHint }}</p>
+          <mosaik-button
+            [label]="presenter.loc.refresh"
+            appearance="plain"
+            [isBusy]="presenter.reloading()"
+            (click)="presenter.reloadCommand.execute()"
+          />
+        </section>
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+</aside>

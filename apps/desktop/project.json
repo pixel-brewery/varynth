@@ -1,0 +1,35 @@
+{
+  "name": "varynth-desktop",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/desktop/src",
+  "projectType": "application",
+  "tags": ["scope:desktop", "type:application"],
+  "implicitDependencies": ["varynth-api", "varynth-portal"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/apps/desktop"],
+      "options": { "command": "node apps/desktop/tools/build.mjs" }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "tsc --noEmit -p apps/desktop/tsconfig.app.json",
+          "tsc --noEmit -p apps/desktop/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config apps/desktop/vitest.config.mts" }
+    },
+    "package:unpacked": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build", "varynth-api:build", "varynth-portal:build"],
+      "outputs": ["{workspaceRoot}/.codex-work/native/out"],
+      "options": { "command": "node apps/desktop/tools/package.mjs" }
+    }
+  }
+}

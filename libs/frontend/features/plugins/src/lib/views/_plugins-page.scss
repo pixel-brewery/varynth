@@ -1,0 +1,91 @@
+.product-page {
+  max-width: calc(var(--mosaik-layout-space) * 200);
+}
+.product-heading {
+  margin-bottom: var(--mosaik-layout-space);
+}
+.eyebrow {
+  margin-bottom: var(--mosaik-layout-space);
+  font: var(--mosaik-typography-overline);
+}
+h1 {
+  font: var(--mosaik-typography-headline3);
+  overflow-wrap: anywhere;
+}
+h2 {
+  font: var(--mosaik-typography-headline5);
+  overflow-wrap: anywhere;
+}
+h3 {
+  font: var(--mosaik-typography-subtitle1);
+  overflow-wrap: anywhere;
+}
+h4 {
+  font: var(--mosaik-typography-subtitle2);
+}
+.heading-copy {
+  max-width: calc(var(--mosaik-layout-space) * 85);
+  margin-top: calc(var(--mosaik-layout-space) * 1.5);
+}
+.heading-copy,
+.product-copy {
+  font: var(--mosaik-typography-body2);
+  overflow-wrap: anywhere;
+}
+.supporting-copy {
+  font: var(--mosaik-typography-caption);
+  overflow-wrap: anywhere;
+}
+.plugin-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.permission-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.property-list {
+  margin: 0;
+  font: var(--mosaik-typography-caption);
+}
+.property-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: calc(var(--mosaik-layout-space) * 2);
+}
+.property-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.permission-list {
+  display: grid;
+  gap: var(--mosaik-layout-space);
+  font: var(--mosaik-typography-body2);
+}
+.fingerprint {
+  display: block;
+  font: var(--mosaik-typography-caption);
+  overflow-wrap: anywhere;
+}
+.run-fields,
+.diff-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.diff-value {
+  max-block-size: calc(var(--mosaik-layout-space) * 24);
+  margin: var(--mosaik-layout-space) 0 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--mosaik-typography-caption);
+}
+@container (max-width: 850px) {
+  .plugin-grid,
+  .permission-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 620px) {
+  .run-fields,
+  .diff-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,17 @@
+/// An immutable local package; state changes never replace its code or consent fingerprint.
+model LocalPlugin {
+  id          String    @id @default(uuid()) @db.Uuid
+  slot        Int       @unique
+  pluginId    String
+  version     String
+  manifest    Json
+  source      String
+  fingerprint String    @unique @db.VarChar(64)
+  enabled     Boolean   @default(false)
+  removedAt   DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([pluginId, version])
+  @@map("local_plugins")
+}

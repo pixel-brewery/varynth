@@ -1,0 +1,38 @@
+<mosaik-banner
+  icon="info-circle"
+  variant="info"
+  appearance="outline"
+  orientation="horizontal"
+  [isOpen]="true"
+  [closeable]="false"
+  [header]="presenter.loc.importHelpBanner"
+  [subHeader]="presenter.loc.importHelpBannerHint"
+>
+  <mosaik-button
+    slot="actions"
+    size="small"
+    appearance="plain"
+    variant="neutral"
+    [label]="presenter.loc.openImportHelp"
+    (click)="presenter.openHelpCommand.execute()"
+  />
+</mosaik-banner>
+<mosaik-stepper [disabled]="true" [attr.aria-label]="presenter.loc.importProgress">
+  <mosaik-stepper-item
+    [header]="presenter.loc.chooseSource"
+    [isActive]="presenter.stage() === 1"
+    [state]="presenter.stage() > 1 ? 'completed' : 'pending'"
+  />
+  <mosaik-stepper-item
+    [header]="presenter.loc.checkFiles"
+    [isActive]="presenter.stage() === 2"
+    [state]="presenter.stage() > 2 ? 'completed' : 'pending'"
+  />
+  <mosaik-stepper-item
+    [header]="presenter.loc.reviewImport"
+    [isActive]="presenter.stage() === 3"
+    [state]="presenter.hasErrors() ? 'error' : 'pending'"
+  />
+</mosaik-stepper>
+<varynth-import-source class="contents" />
+<varynth-import-preview class="contents" />

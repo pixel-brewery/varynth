@@ -1,0 +1,39 @@
+{
+  "name": "varynth-portal",
+  "projectType": "application",
+  "sourceRoot": "apps/web/portal/src",
+  "tags": ["scope:frontend", "type:application"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{workspaceRoot}/dist/apps/web/portal"],
+      "options": {
+        "outputPath": "dist/apps/web/portal",
+        "browser": "apps/web/portal/src/main.ts",
+        "index": "apps/web/portal/src/index.html",
+        "tsConfig": "apps/web/portal/tsconfig.app.json",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/web/portal/public",
+            "output": "/"
+          }
+        ],
+        "styles": ["apps/web/portal/src/styles.css"],
+        "aot": true,
+        "optimization": {
+          "scripts": true,
+          "styles": { "minify": true, "inlineCritical": false },
+          "fonts": false
+        },
+        "sourceMap": false
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ngc --noEmit -p apps/web/portal/tsconfig.app.json"
+      }
+    }
+  }
+}

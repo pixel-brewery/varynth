@@ -1,0 +1,20 @@
+<div class="flex flex-wrap items-center gap-1" [attr.aria-label]="presenter.loc.context">
+  <mosaik-segment size="small">
+    @for (context of presenter.contexts(); track context.id) {
+      <mosaik-segment-item
+        [label]="context.label"
+        [isChecked]="presenter.contextId() === context.id"
+        (checked)="presenter.selectCommand.execute(context.id)"
+      />
+    }
+  </mosaik-segment>
+  @if (presenter.resolving()) {
+    <mosaik-progress-ring
+      role="status"
+      [attr.aria-label]="presenter.loc.loading"
+      radius="8px"
+      thickness="2px"
+      [isIndeterminate]="true"
+    />
+  }
+</div>

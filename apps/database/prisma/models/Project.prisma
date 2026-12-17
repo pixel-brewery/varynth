@@ -1,0 +1,16 @@
+/// A local design-system project; its head is advanced with its next revision.
+model Project {
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String
+  namespace       String
+  currentRevision Int              @default(1)
+  archivedAt      DateTime?        @db.Timestamptz(3)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+  revisions       Revision[]
+  originalImports OriginalImport[]
+  assets          Asset[]
+  folder          ProjectFolder?
+
+  @@map("projects")
+}

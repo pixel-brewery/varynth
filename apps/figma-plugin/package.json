@@ -1,0 +1,7 @@
+{
+  "name": "@varynth/figma-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "File-based Figma design-system transfer for Varynth."
+}

@@ -1,0 +1,36 @@
+{
+  "name": "varynth-api",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/backend/api/src",
+  "projectType": "application",
+  "tags": ["scope:backend", "type:application"],
+  "implicitDependencies": ["backend-runtime"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["varynth-database:generate"],
+      "outputs": ["{workspaceRoot}/dist/apps/backend/api"],
+      "options": {
+        "command": "node tools/backend/build.mjs"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["varynth-database:generate"],
+      "options": {
+        "commands": [
+          "tsc --noEmit -p tsconfig.backend.json",
+          "tsc --noEmit -p apps/backend/api/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["varynth-database:generate"],
+      "options": {
+        "command": "vitest run --config apps/backend/api/vitest.config.mts"
+      }
+    }
+  }
+}

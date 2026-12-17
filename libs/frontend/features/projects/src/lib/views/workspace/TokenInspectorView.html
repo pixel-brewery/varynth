@@ -1,0 +1,69 @@
+<aside
+  class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
+  [attr.aria-label]="presenter.loc.inspector"
+>
+  <div
+    class="flex shrink-0 items-center justify-between gap-1 px-2.5 py-2 [font:var(--mosaik-typography-caption)]"
+  >
+    <span class="flex items-center gap-1"
+      ><mosaik-icon icon="panel-right" size="small" />{{ presenter.loc.inspector }}</span
+    ><mosaik-badge
+      [label]="presenter.changed() ? presenter.loc.unsaved : presenter.loc.current"
+      [variant]="presenter.changed() ? 'warning' : 'neutral'"
+      size="small"
+      appearance="soft"
+    />
+  </div>
+  <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-2">
+    @if (presenter.token(); as token) {
+      <div class="flex items-center justify-between gap-1">
+        <span class="[font:var(--mosaik-typography-overline)]">{{ token.type }}</span
+        ><mosaik-badge
+          [label]="presenter.alias() ? presenter.loc.alias : presenter.loc.primitive"
+          size="small"
+          appearance="soft"
+        />
+      </div>
+      <h2 class="break-all [font:var(--mosaik-typography-headline5)]">
+        {{ presenter.title() }}
+      </h2>
+      <code class="-mt-1 break-all [font:var(--mosaik-typography-caption)]">{{ token.path }}</code>
+      @if (token.description) {
+        <p class="[font:var(--mosaik-typography-caption)]">{{ token.description }}</p>
+      }
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <mosaik-segment size="small" [attr.aria-label]="presenter.loc.inspector">
+          <mosaik-segment-item
+            [label]="presenter.loc.properties"
+            [isChecked]="presenter.tab() === 'properties'"
+            (checked)="presenter.showTabCommand.execute('properties')"
+          />
+          <mosaik-segment-item
+            [label]="presenter.loc.usage"
+            [isChecked]="presenter.tab() === 'usage'"
+            (checked)="presenter.showTabCommand.execute('usage')"
+          />
+        </mosaik-segment>
+        <mosaik-button
+          size="small"
+          icon="sparkle"
+          [label]="presenter.loc.ai"
+          appearance="plain"
+          (click)="presenter.assistantCommand.execute()"
+        />
+      </div>
+      @if (presenter.tab() === 'properties') {
+        <varynth-token-value-editor class="contents" />
+        <varynth-token-specimen class="contents" />
+        <varynth-token-references class="contents" />
+      } @else {
+        <varynth-token-usage class="contents" />
+      }
+    } @else {
+      <mosaik-empty-state
+        [header]="presenter.loc.selectToken"
+        [content]="presenter.loc.selectTokenHint"
+      />
+    }
+  </div>
+</aside>

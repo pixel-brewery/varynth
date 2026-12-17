@@ -1,0 +1,6 @@
+* text=auto
+# Bundled JavaScript contains significant whitespace inside regex literals.
+prototype/assets/** -diff
+prototype/Varynth.html -diff
+*.woff2 binary
+*.jpg binary

@@ -1,0 +1,1455 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "$value": [
+        "Inter",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif"
+      ],
+      "$extensions": {
+        "dev.varynth.repositorySystem": {
+          "source": "SohoTheme.SOHO_THEME",
+          "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+        }
+      }
+    }
+  },
+  "layout": {
+    "space": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 8
+      },
+      "$extensions": {
+        "dev.varynth.repositorySystem": {
+          "source": "SohoTheme.SOHO_THEME",
+          "original": "8px"
+        }
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 10
+      },
+      "$extensions": {
+        "dev.varynth.repositorySystem": {
+          "source": "SohoTheme.SOHO_THEME",
+          "original": "10px"
+        }
+      }
+    },
+    "thickness": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 1
+      },
+      "$extensions": {
+        "dev.varynth.repositorySystem": {
+          "source": "SohoTheme.SOHO_THEME",
+          "original": "1px"
+        }
+      }
+    }
+  },
+  "duration": {
+    "long": {
+      "$type": "duration",
+      "$value": {
+        "unit": "ms",
+        "value": 300
+      },
+      "$extensions": {
+        "dev.varynth.repositorySystem": {
+          "source": "SohoTheme.SOHO_THEME",
+          "original": "300ms"
+        }
+      }
+    },
+    "short": {
+      "$type": "duration",
+      "$value": {
+        "unit": "ms",
+        "value": 150
+      },
+      "$extensions": {
+        "dev.varynth.repositorySystem": {
+          "source": "SohoTheme.SOHO_THEME",
+          "original": "150ms"
+        }
+      }
+    },
+    "medium": {
+      "$type": "duration",
+      "$value": {
+        "unit": "ms",
+        "value": 200
+      },
+      "$extensions": {
+        "dev.varynth.repositorySystem": {
+          "source": "SohoTheme.SOHO_THEME",
+          "original": "200ms"
+        }
+      }
+    }
+  },
+  "typography": {
+    "body1": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "16px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "400"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "24px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "body2": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "14px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "400"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 20
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "20px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "button": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "14px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "500"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 20
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "20px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "caption": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 12
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "12px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "400"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "16px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "overline": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 12
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "12px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "500"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "16px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "headline1": {
+      "composite": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontFamily": [
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "sans-serif"
+          ],
+          "fontWeight": 700,
+          "lineHeight": 1,
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.2
+          }
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": {
+              "fontSize": "48px",
+              "fontFamily": "'Inter', ui-sans-serif, system-ui, sans-serif",
+              "fontWeight": "700",
+              "lineHeight": "48px",
+              "letterSpacing": "-1.2px",
+              "textTransform": "none",
+              "textDecoration": "none"
+            }
+          }
+        }
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 48
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "48px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "700"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 48
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "48px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": -1.2
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "-1.2px"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "headline2": {
+      "composite": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontFamily": [
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "sans-serif"
+          ],
+          "fontWeight": 800,
+          "lineHeight": 1.1111111111111112,
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.9
+          }
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": {
+              "fontSize": "36px",
+              "fontFamily": "'Inter', ui-sans-serif, system-ui, sans-serif",
+              "fontWeight": "800",
+              "lineHeight": "40px",
+              "letterSpacing": "-0.9px",
+              "textTransform": "none",
+              "textDecoration": "none"
+            }
+          }
+        }
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "36px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 800,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "800"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 40
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "40px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": -0.9
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "-0.9px"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "headline3": {
+      "composite": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": {
+            "unit": "px",
+            "value": 30
+          },
+          "fontFamily": [
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "sans-serif"
+          ],
+          "fontWeight": 600,
+          "lineHeight": 1.2,
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.75
+          }
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": {
+              "fontSize": "30px",
+              "fontFamily": "'Inter', ui-sans-serif, system-ui, sans-serif",
+              "fontWeight": "600",
+              "lineHeight": "36px",
+              "letterSpacing": "-0.75px",
+              "textTransform": "none",
+              "textDecoration": "none"
+            }
+          }
+        }
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 30
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "30px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "600"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 36
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "36px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": -0.75
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "-0.75px"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "headline4": {
+      "composite": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": {
+            "unit": "px",
+            "value": 24
+          },
+          "fontFamily": [
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "sans-serif"
+          ],
+          "fontWeight": 600,
+          "lineHeight": 1.3333333333333333,
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.6
+          }
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": {
+              "fontSize": "24px",
+              "fontFamily": "'Inter', ui-sans-serif, system-ui, sans-serif",
+              "fontWeight": "600",
+              "lineHeight": "32px",
+              "letterSpacing": "-0.6px",
+              "textTransform": "none",
+              "textDecoration": "none"
+            }
+          }
+        }
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "24px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "600"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 32
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "32px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": -0.6
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "-0.6px"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "headline5": {
+      "composite": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": {
+            "unit": "px",
+            "value": 20
+          },
+          "fontFamily": [
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "sans-serif"
+          ],
+          "fontWeight": 600,
+          "lineHeight": 1.4,
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.5
+          }
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": {
+              "fontSize": "20px",
+              "fontFamily": "'Inter', ui-sans-serif, system-ui, sans-serif",
+              "fontWeight": "600",
+              "lineHeight": "28px",
+              "letterSpacing": "-0.5px",
+              "textTransform": "none",
+              "textDecoration": "none"
+            }
+          }
+        }
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 20
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "20px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "600"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 28
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "28px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": -0.5
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "-0.5px"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "headline6": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 18
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "18px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "600"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 28
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "28px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "subtitle1": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "16px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "500"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "24px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "subtitle2": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "14px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "500"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 20
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "20px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    },
+    "supporting": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 14
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "14px"
+          }
+        }
+      },
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "'Inter', ui-sans-serif, system-ui, sans-serif"
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "400"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 20
+        },
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "20px"
+          }
+        }
+      },
+      "letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "normal"
+          }
+        }
+      },
+      "text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      },
+      "text-decoration": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "dev.varynth.repositorySystem": {
+            "source": "SohoTheme.SOHO_THEME",
+            "original": "none"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+@if (presenter.project(); as project) {
+  @if (presenter.asset(); as asset) {
+    <mosaik-card class="block min-w-0">
+      <mosaik-card-content slot="content">
+        <div class="flex min-w-0 flex-col gap-2">
+          <p class="[font:var(--mosaik-typography-overline)]">
+            {{ presenter.loc.fileDetails }}
+          </p>
+          <h2 class="break-all [font:var(--mosaik-typography-headline5)]">
+            {{ asset.name }}
+          </h2>
+          @if (asset.previewable) {
+            <varynth-project-raster-preview
+              class="min-w-0"
+              [artifactId]="asset.id"
+              [projectId]="project.id"
+              [revision]="project.currentRevision"
+              [name]="asset.name"
+              height="160px"
+            />
+          } @else {
+            <p class="[font:var(--mosaik-typography-caption)]">
+              {{ presenter.loc.previewDownloadOnly }}
+            </p>
+          }
+          <dl class="grid gap-2 [font:var(--mosaik-typography-caption)]">
+            <div class="grid grid-cols-[1fr_2fr] gap-1">
+              <dt>{{ presenter.loc.source }}</dt>
+              <dd class="m-0 break-all">{{ asset.path }}</dd>
+            </div>
+            <div class="grid grid-cols-[1fr_2fr] gap-1">
+              <dt>{{ presenter.loc.mediaType }}</dt>
+              <dd class="m-0 break-all">{{ asset.mediaType }}</dd>
+            </div>
+            <div>
+              <dt>{{ presenter.loc.checksum }}</dt>
+              <dd class="m-0 mt-1 break-all">{{ asset.sha256 }}</dd>
+            </div>
+          </dl>
+        </div>
+      </mosaik-card-content>
+      <mosaik-card-actions slot="actions">
+        <mosaik-button
+          size="small"
+          [label]="presenter.loc.downloadAsset"
+          icon="download"
+          appearance="outline"
+          [disabled]="!presenter.downloadCommand.canExecute()"
+          (click)="
+            presenter.downloadCommand.execute({
+              kind: 'asset',
+              artifactId: asset.id,
+              path: asset.path,
+            })
+          "
+        />
+      </mosaik-card-actions>
+    </mosaik-card>
+  }
+}

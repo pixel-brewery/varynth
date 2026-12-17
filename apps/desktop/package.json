@@ -1,0 +1,7 @@
+{
+  "name": "@varynth/desktop",
+  "productName": "Varynth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module"
+}

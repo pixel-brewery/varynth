@@ -1,0 +1,245 @@
+<header class="flex flex-wrap items-start justify-between gap-3">
+  <div class="flex min-w-0 flex-col gap-2">
+    <div class="flex flex-wrap items-center gap-1">
+      <p class="[font:var(--mosaik-typography-overline)]">
+        {{ presenter.copy.eyebrow }}
+      </p>
+      <mosaik-badge [label]="presenter.loc.themeName" appearance="soft" />
+    </div>
+    <h1 class="[font:var(--mosaik-typography-headline1)]">
+      {{ presenter.loc.foundationFirst }}<br />{{ presenter.loc.foundationSecond }}.
+    </h1>
+    <p class="[font:var(--mosaik-typography-body2)]">
+      {{ presenter.copy.description }}
+    </p>
+  </div>
+  <div class="flex flex-col items-start gap-1">
+    <mosaik-badge
+      [label]="
+        presenter.mode() === 'light'
+          ? presenter.loc.lightFoundations
+          : presenter.loc.darkFoundations
+      "
+      appearance="soft"
+    />
+    <p class="[font:var(--mosaik-typography-caption)]">
+      {{ presenter.loc.foundationNote }}
+    </p>
+  </div>
+</header>
+
+<mosaik-divider />
+<div class="flex flex-wrap justify-between gap-3">
+  <div class="flex flex-col gap-1">
+    <p class="[font:var(--mosaik-typography-overline)]">{{ presenter.loc.attitude }}</p>
+    <p class="[font:var(--mosaik-typography-headline5)]">
+      {{ presenter.loc.attitudeFirst }}<br />{{ presenter.loc.attitudeSecond }}
+    </p>
+  </div>
+  <div class="flex flex-col gap-1">
+    @for (principle of presenter.loc.principles; track principle) {
+      <p class="[font:var(--mosaik-typography-caption)]">{{ principle }}</p>
+    }
+  </div>
+</div>
+
+<div class="foundation-grid grid min-w-0 gap-3">
+  <mosaik-card appearance="outline" class="min-w-0">
+    <mosaik-card-header>
+      <h2 class="[font:var(--mosaik-typography-headline5)]">
+        {{ presenter.loc.typography }}
+      </h2>
+    </mosaik-card-header>
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2">
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.font }}
+        </p>
+        <p class="[font:var(--mosaik-typography-headline1)]" aria-hidden="true">Aa</p>
+        <p class="[font:var(--mosaik-typography-headline4)]">
+          {{ presenter.loc.typeTitle }}
+        </p>
+        <p class="[font:var(--mosaik-typography-body2)]">
+          {{ presenter.loc.typeBody }}
+        </p>
+        <mosaik-divider />
+        <div class="flex flex-wrap gap-1 [font:var(--mosaik-typography-caption)]">
+          <span>{{ presenter.loc.headlineSpec }}</span>
+          <span>{{ presenter.loc.bodySpec }}</span>
+          <span>{{ presenter.loc.captionSpec }}</span>
+        </div>
+        <p class="[overflow-wrap:anywhere] [font:var(--mosaik-typography-caption)]">
+          ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz<br />0123456789 — &#123;&#125;
+          / #
+        </p>
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+
+  <mosaik-card appearance="outline" class="min-w-0">
+    <mosaik-card-header>
+      <h2 class="[font:var(--mosaik-typography-headline5)]">
+        {{ presenter.loc.colors }}
+      </h2>
+    </mosaik-card-header>
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2">
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.colorHint }}
+        </p>
+        @for (palette of presenter.palettes; track palette.id) {
+          <div class="flex min-w-0 flex-col gap-1">
+            <p class="[font:var(--mosaik-typography-caption)]">
+              {{ palette.label }}
+            </p>
+            <div class="flex flex-wrap gap-0.5">
+              @for (step of presenter.steps; track step) {
+                <mosaik-color-swatch
+                  size="tiny"
+                  role="img"
+                  [readonly]="true"
+                  [name]="`${palette.id}.${step}`"
+                  [attr.aria-label]="`${palette.label} ${step}`"
+                  [value]="`var(--mosaik-color-${palette.id}-${step})`"
+                />
+              }
+            </div>
+          </div>
+        }
+        <div class="flex flex-wrap gap-1">
+          <mosaik-badge [label]="presenter.loc.success" variant="success" />
+          <mosaik-badge [label]="presenter.loc.warning" variant="warning" />
+          <mosaik-badge [label]="presenter.loc.danger" variant="danger" />
+          <mosaik-badge [label]="presenter.loc.information" variant="info" />
+        </div>
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+
+  <mosaik-card appearance="outline" class="min-w-0">
+    <mosaik-card-header>
+      <h2 class="[font:var(--mosaik-typography-headline5)]">
+        {{ presenter.loc.components }}
+      </h2>
+    </mosaik-card-header>
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2">
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.componentHint }}
+        </p>
+        <div class="flex flex-wrap items-center gap-1">
+          <mosaik-button
+            size="small"
+            variant="primary"
+            appearance="solid"
+            [label]="presenter.loc.primary"
+            (click)="presenter.chooseSampleCommand.execute(presenter.loc.primary)"
+          />
+          <mosaik-button
+            size="small"
+            appearance="outline"
+            variant="neutral"
+            [label]="presenter.loc.neutral"
+            (click)="presenter.chooseSampleCommand.execute(presenter.loc.neutral)"
+          />
+          <mosaik-button size="small" [label]="presenter.loc.disabled" [disabled]="true" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <mosaik-textbox
+            class="min-w-0 flex-1"
+            [label]="presenter.loc.projectName"
+            [formField]="presenter.specimenForm.name"
+          />
+          <mosaik-textbox
+            class="min-w-0 flex-1"
+            [label]="presenter.loc.disabled"
+            [value]="presenter.loc.unavailable"
+            [disabled]="true"
+          />
+        </div>
+        <div class="flex flex-wrap items-center gap-1">
+          <mosaik-checkbox
+            [label]="presenter.loc.review"
+            [formField]="presenter.specimenForm.review"
+          />
+          <mosaik-badge [label]="presenter.loc.selected" />
+        </div>
+        @if (presenter.sample(); as sample) {
+          <mosaik-message
+            role="status"
+            [header]="sample"
+            [content]="presenter.loc.sampleSelected"
+            variant="success"
+          />
+        }
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+
+  <mosaik-card appearance="outline" class="min-w-0">
+    <mosaik-card-header>
+      <h2 class="[font:var(--mosaik-typography-headline5)]">
+        {{ presenter.loc.shapes }}
+      </h2>
+    </mosaik-card-header>
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2">
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.theme }}
+        </p>
+        <dl class="m-0 flex flex-wrap justify-between gap-2">
+          <div>
+            <dt class="[font:var(--mosaik-typography-caption)]">
+              {{ presenter.loc.radius }}
+            </dt>
+            <dd class="m-0 [font:var(--mosaik-typography-headline4)]">10</dd>
+          </div>
+          <div>
+            <dt class="[font:var(--mosaik-typography-caption)]">
+              {{ presenter.loc.stroke }}
+            </dt>
+            <dd class="m-0 [font:var(--mosaik-typography-headline4)]">1</dd>
+          </div>
+          <div>
+            <dt class="[font:var(--mosaik-typography-caption)]">
+              {{ presenter.loc.unit }}
+            </dt>
+            <dd class="m-0 [font:var(--mosaik-typography-headline4)]">8</dd>
+          </div>
+        </dl>
+        <mosaik-divider />
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.spacingScale }}
+        </p>
+        <div class="flex flex-wrap gap-1">
+          @for (unit of presenter.spaces; track unit) {
+            <code>{{ unit * 8 }} px</code>
+          }
+        </div>
+        <p class="[font:var(--mosaik-typography-body2)]">
+          {{ presenter.loc.shapesFirst }}<br />{{ presenter.loc.shapesSecond }}
+        </p>
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+</div>
+
+<mosaik-divider />
+<footer class="flex flex-wrap items-center justify-between gap-2">
+  <div class="flex flex-col gap-1">
+    <p class="[font:var(--mosaik-typography-headline6)]">varynth.</p>
+    <p class="[font:var(--mosaik-typography-caption)]">
+      {{ presenter.loc.tagline }}
+    </p>
+  </div>
+  <p class="[font:var(--mosaik-typography-caption)]">
+    {{ presenter.loc.foundationEnd }}
+  </p>
+  <mosaik-button
+    [label]="presenter.loc.projectsOpen"
+    appearance="outline"
+    variant="neutral"
+    icon="arrow-right"
+    (click)="presenter.navigateCommand.execute('/projects')"
+  />
+</footer>

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "varynth.example.snapshot-importer",
+    "version": "1.0.0",
+    "name": "Snapshot Importer",
+    "description": "Accepts one selected JSON design-system snapshot as a reviewable proposal. The original JSON text is retained by the host.",
+    "apiVersion": 1,
+    "kind": "importer",
+    "permissions": ["input:read", "proposal:write"]
+  },
+  "source": "export default function importSnapshot(input) { return { document: input, message: 'Import the selected JSON snapshot.' }; }\n"
+}

@@ -1,0 +1,93 @@
+<ng-template mosaikDialogHeader>
+  @let loc = presenter.loc;
+  <mosaik-dialog-header [text]="loc.importHelpTitle">
+    <mosaik-button
+      slot="suffix"
+      size="small"
+      appearance="plain"
+      variant="neutral"
+      icon="close"
+      [attr.aria-label]="loc.closeImportHelp"
+      [presenterCommand]="{ click: presenter.closeCommand }"
+    />
+  </mosaik-dialog-header>
+</ng-template>
+<ng-template mosaikDialogContent>
+  @let loc = presenter.loc;
+  <div class="import-help">
+    <nav class="import-help-formats" [attr.aria-label]="loc.importHelpFormats">
+      <mosaik-segment size="small" [showScrollButtons]="true">
+        @for (guide of presenter.guides; track guide.format) {
+          <mosaik-segment-item
+            [label]="guide.label"
+            [isChecked]="presenter.format() === guide.format"
+            [presenterCommand]="{ checked: presenter.selectGuideCommand }"
+            [presenterCommandParameter]="guide.format"
+          />
+        }
+      </mosaik-segment>
+    </nav>
+    <div class="import-help-scroll">
+      <p class="import-help-selection">{{ loc.importHelpSelectionHint }}</p>
+      @if (presenter.guide(); as guide) {
+        <article class="import-help-guide" [attr.aria-label]="guide.label">
+          <h3>{{ guide.label }}</h3>
+          <section>
+            <h4>{{ loc.importHelpWhere }}</h4>
+            <p>{{ guide.where }}</p>
+          </section>
+          <section>
+            <h4>{{ loc.importHelpExport }}</h4>
+            <ol>
+              @for (step of guide.steps; track $index) {
+                <li>{{ step }}</li>
+              }
+            </ol>
+          </section>
+          @if (guide.prompt) {
+            <mosaik-expander [header]="loc.importHelpPrompt" [isExpanded]="false">
+              <pre class="import-help-prompt">{{ guide.prompt }}</pre>
+            </mosaik-expander>
+          }
+          <section>
+            <h4>{{ loc.importHelpFiles }}</h4>
+            <p>{{ guide.files }}</p>
+          </section>
+          <section>
+            <h4>{{ loc.importHelpImport }}</h4>
+            <p>{{ guide.importSteps }}</p>
+          </section>
+          <section>
+            <h4>{{ loc.importHelpAvailability }}</h4>
+            <p>{{ guide.availability }}</p>
+          </section>
+          @if (guide.sources.length) {
+            <section class="import-help-sources">
+              <h4>{{ loc.importHelpSources }}</h4>
+              @for (source of guide.sources; track source.href) {
+                <mosaik-anchor
+                  [label]="source.label"
+                  [href]="source.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-varynth-external="import-guide"
+                />
+              }
+            </section>
+          }
+        </article>
+      }
+      <p class="import-help-limits">{{ loc.importHelpLimits }}</p>
+    </div>
+  </div>
+</ng-template>
+<ng-template mosaikDialogFooter>
+  @let loc = presenter.loc;
+  <mosaik-button
+    size="small"
+    appearance="outline"
+    variant="neutral"
+    [label]="loc.closeImportHelp"
+    [presenterCommand]="{ click: presenter.closeCommand }"
+  />
+</ng-template>

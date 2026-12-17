@@ -1,0 +1,89 @@
+@if (presenter.open()) {
+  <mosaik-card id="plugin-package-inspection" class="block min-w-0">
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p class="eyebrow">{{ presenter.loc.packageDetails }}</p>
+            <h2>{{ presenter.loc.inspection }}</h2>
+          </div>
+          <mosaik-button
+            [label]="presenter.loc.packageClose"
+            appearance="plain"
+            (click)="presenter.toggleCommand.execute()"
+          />
+        </div>
+        <mosaik-filebox
+          [label]="presenter.loc.package"
+          [placeholder]="presenter.loc.chooseFile"
+          [accept]="['.varynth-plugin.json', 'application/json']"
+          [multiple]="false"
+          [disabled]="presenter.checking()"
+          (filesSelected)="presenter.chooseCommand.execute($event.files)"
+        />
+        <p class="supporting-copy">{{ presenter.loc.packageHint }}</p>
+        @if (presenter.checking()) {
+          <mosaik-busy-state role="status" [header]="presenter.loc.checking" />
+        }
+        @if (presenter.preview(); as preview) {
+          <div class="permission-layout grid min-w-0 gap-3">
+            <div>
+              <h3>{{ preview.manifest.name }}</h3>
+              <p class="product-copy mt-1">{{ preview.manifest.description }}</p>
+              <dl class="property-list">
+                <div>
+                  <dt>{{ presenter.loc.version }}</dt>
+                  <dd>{{ preview.manifest.version }}</dd>
+                </div>
+                <div>
+                  <dt>{{ presenter.loc.bytes }}</dt>
+                  <dd>{{ preview.sourceBytes }}</dd>
+                </div>
+              </dl>
+              <p class="supporting-copy mt-2">{{ presenter.loc.fingerprint }}</p>
+              <code class="fingerprint">{{ preview.fingerprint }}</code>
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+              <h3>{{ presenter.loc.consentHeading }}</h3>
+              <ul class="permission-list">
+                @for (permission of presenter.permissions(); track permission.permission) {
+                  <li>{{ permission.label }}</li>
+                }
+              </ul>
+              <p class="supporting-copy">{{ presenter.loc.consentHint }}</p>
+              <mosaik-checkbox
+                [label]="presenter.loc.consent"
+                [formField]="presenter.consentForm.confirmed"
+              />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <mosaik-button
+              [label]="presenter.loc.install"
+              variant="primary"
+              appearance="solid"
+              [disabled]="!presenter.installCommand.canExecute()"
+              [isBusy]="presenter.installCommand.isExecuting()"
+              (click)="presenter.installCommand.execute()"
+            />
+          </div>
+        }
+        <mosaik-divider />
+        <section class="flex flex-col gap-1">
+          <h3>{{ presenter.loc.sample }}</h3>
+          <p class="supporting-copy">{{ presenter.loc.sampleHint }}</p>
+          <div class="flex flex-wrap gap-1">
+            @for (example of presenter.examples; track example.kind) {
+              <mosaik-button
+                [label]="example.label"
+                icon="download"
+                appearance="plain"
+                (click)="presenter.downloadSampleCommand.execute(example.kind)"
+              />
+            }
+          </div>
+        </section>
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+}

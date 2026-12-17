@@ -1,0 +1,6 @@
+{
+  "name": "frontend-shell",
+  "projectType": "library",
+  "sourceRoot": "libs/frontend/shell/src",
+  "tags": ["scope:frontend", "type:shell"]
+}

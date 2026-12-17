@@ -1,0 +1,28 @@
+@if (presenter.differences().length) {
+  <mosaik-card class="block min-w-0"
+    ><mosaik-card-content
+      ><div class="flex min-w-0 flex-col gap-2">
+        <h2>{{ presenter.loc.proposal }}</h2>
+        <p class="supporting-copy">{{ presenter.loc.diffLimit }}</p>
+        @for (difference of presenter.differences(); track difference.path; let first = $first) {
+          @if (!first) {
+            <mosaik-divider />
+          }
+          <article class="min-w-0">
+            <code class="fingerprint">{{ difference.path }}</code>
+            <div class="diff-columns mt-1 grid min-w-0 gap-2">
+              <div class="min-w-0">
+                <p class="supporting-copy">{{ presenter.loc.before }}</p>
+                <pre class="diff-value">{{ difference.before | valueText }}</pre>
+              </div>
+              <div class="min-w-0">
+                <p class="supporting-copy">{{ presenter.loc.after }}</p>
+                <pre class="diff-value">{{ difference.after | valueText }}</pre>
+              </div>
+            </div>
+          </article>
+        }
+      </div></mosaik-card-content
+    ></mosaik-card
+  >
+}

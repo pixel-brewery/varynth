@@ -1,0 +1,59 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+body {
+  font: var(--mosaik-typography-body2);
+  color: var(--mosaik-scheme-foreground);
+  background: var(--mosaik-scheme-background);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mosaik-layout-space) * 2);
+  padding: calc(var(--mosaik-layout-space) * 3);
+}
+header,
+section,
+.fields {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--mosaik-layout-space);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font: var(--mosaik-typography-headline5);
+}
+h2 {
+  font: var(--mosaik-typography-headline6);
+  margin-top: var(--mosaik-layout-space);
+}
+.eyebrow {
+  font: var(--mosaik-typography-overline);
+}
+.caption {
+  font: var(--mosaik-typography-caption);
+  color: var(--mosaik-scheme-lowlight);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mosaik-layout-space);
+}
+.options {
+  margin-block: calc(var(--mosaik-layout-space) * 2);
+}
+[hidden] {
+  display: none !important;
+}

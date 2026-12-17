@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "varynth.example.documentation-check",
+    "version": "1.0.0",
+    "name": "Documentation Check",
+    "description": "Reports whether the selected snapshot contains documentation, without proposing or saving changes.",
+    "apiVersion": 1,
+    "kind": "check",
+    "permissions": ["project:read", "diagnostics:write"]
+  },
+  "source": "export default function checkDocumentation(document) { return { diagnostics: document.documents.length ? [{ severity: 'info', code: 'DOCUMENTATION_PRESENT', message: 'The snapshot contains documentation.', path: 'documents' }] : [{ severity: 'warning', code: 'DOCUMENTATION_EMPTY', message: 'The snapshot has no documentation yet.', path: 'documents' }] }; }\n"
+}

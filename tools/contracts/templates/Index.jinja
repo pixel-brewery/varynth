@@ -1,0 +1,6 @@
+{% for model in models -%}
+export type { {{ model.name }} } from './models/{{ model.name }}';
+{% endfor -%}
+{% for service in services -%}
+export { {{ service.type_name }}ApiClient } from './services/{{ service.type_name }}ApiClient';
+{% endfor -%}

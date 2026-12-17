@@ -1,0 +1,72 @@
+:host {
+  display: contents;
+}
+.import-help {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mosaik-layout-space) * 2);
+  width: min(90vw, calc(var(--mosaik-layout-space) * 94));
+  max-width: 100%;
+  max-height: 70dvh;
+  min-height: 0;
+}
+.import-help-formats {
+  min-width: 0;
+  flex: none;
+}
+.import-help-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--mosaik-layout-space);
+  scrollbar-width: thin;
+}
+.import-help-selection,
+.import-help-limits {
+  font: var(--mosaik-typography-caption);
+}
+.import-help-selection {
+  margin: 0 0 calc(var(--mosaik-layout-space) * 2);
+}
+.import-help-guide {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mosaik-layout-space) * 2);
+  font: var(--mosaik-typography-body2);
+}
+.import-help-guide h3 {
+  font: var(--mosaik-typography-headline6);
+  margin: 0;
+}
+.import-help-guide h4 {
+  font: var(--mosaik-typography-subtitle2);
+  margin: 0 0 calc(var(--mosaik-layout-space) * 0.5);
+}
+.import-help-guide p {
+  margin: 0;
+}
+.import-help-guide ol {
+  margin: 0;
+  padding-left: calc(var(--mosaik-layout-space) * 3);
+}
+.import-help-guide li {
+  padding-left: calc(var(--mosaik-layout-space) * 0.5);
+  margin-bottom: var(--mosaik-layout-space);
+}
+.import-help-prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: var(--mosaik-layout-space);
+  font: var(--mosaik-typography-caption);
+}
+.import-help-sources {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mosaik-layout-space);
+}
+.import-help-limits {
+  margin: calc(var(--mosaik-layout-space) * 2) 0 0;
+  padding-top: calc(var(--mosaik-layout-space) * 2);
+}

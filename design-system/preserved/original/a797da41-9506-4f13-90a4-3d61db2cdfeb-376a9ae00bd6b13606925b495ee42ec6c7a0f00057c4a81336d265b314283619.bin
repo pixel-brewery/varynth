@@ -1,0 +1,87 @@
+<section class="mx-auto flex w-full max-w-[calc(var(--mosaik-layout-space)*200)] flex-col gap-4 p-4">
+  <header class="mb-1 flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="mb-2 [font:var(--mosaik-typography-overline)] tracking-widest text-[var(--mosaik-scheme-middlelight)]">{{ presenter.creating() ? presenter.loc.newSystem : presenter.loc.yourWorkspace }}</p>
+      @if (presenter.creating()) {
+        <h1 style="font:var(--mosaik-typography-headline3);font-weight:600;line-height:1.2;letter-spacing:-.04em">{{ presenter.loc.createLead }}</h1>
+      } @else {
+        <h1 style="font:var(--mosaik-typography-headline1);font-weight:550;line-height:1.12;letter-spacing:-.045em">{{ presenter.loc.projectHeroFirst }}<br>{{ presenter.loc.projectHeroSecond }}<span class="text-[var(--mosaik-scheme-middlelight)]">.</span></h1>
+      }
+      @if (presenter.creating()) {
+        <p class="mt-2 max-w-prose [font:var(--mosaik-typography-body2)] leading-relaxed text-[var(--mosaik-scheme-lowlight)]">{{ presenter.loc.createHint }}</p>
+      } @else {
+        <p class="mt-2 [font:var(--mosaik-typography-caption)] text-[var(--mosaik-scheme-lowlight)]">{{ presenter.loc.projectHint }}</p>
+      }
+    </div>
+    @if (!presenter.creating()) {
+      <div class="flex flex-wrap gap-1"><mosaik-button [label]="presenter.loc.createProject" icon="add" variant="primary" appearance="solid" (click)="presenter.newProject.execute()" /><mosaik-button [label]="presenter.loc.importSystem" icon="import" appearance="outline" (click)="presenter.importProject.execute()" /></div>
+    } @else { <mosaik-button [label]="presenter.loc.backToProjects" icon="arrow-left" appearance="plain" (click)="presenter.back.execute()" /> }
+  </header>
+
+  @if (presenter.error(); as error) { <mosaik-message variant="danger" [header]="presenter.loc.error" [content]="error" /> }
+  @if (presenter.notice(); as notice) { <mosaik-message role="status" variant="success" [header]="presenter.loc.notice" [content]="notice" /> }
+
+  @if (presenter.creating()) {
+    <div class="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div class="flex min-w-0 flex-col gap-3">
+        <mosaik-card class="block min-w-0"><mosaik-card-content class="[--card-content-padding-top:0px] [--card-content-padding-right:0px] [--card-content-padding-bottom:0px] [--card-content-padding-left:0px]"><div class="flex flex-col gap-3 p-3">
+          <h2 class="[font:var(--mosaik-typography-headline5)]">{{ presenter.loc.projectIdentity }}</h2>
+          <mosaik-textbox [label]="presenter.loc.name" [placeholder]="presenter.loc.nameHint" [formField]="presenter.createForm.name" (keydown.enter)="presenter.create.execute()" />
+          <mosaik-textbox [label]="presenter.loc.namespace" [placeholder]="presenter.loc.namespaceHint" [formField]="presenter.createForm.namespace" (keydown.enter)="presenter.create.execute()" />
+          <p class="[font:var(--mosaik-typography-caption)] leading-relaxed text-[var(--mosaik-scheme-middlelight)]">{{ presenter.loc.requiredHint }}</p>
+        </div></mosaik-card-content></mosaik-card>
+        <mosaik-card class="block min-w-0"><mosaik-card-content class="[--card-content-padding-top:0px] [--card-content-padding-right:0px] [--card-content-padding-bottom:0px] [--card-content-padding-left:0px]"><div class="flex flex-col gap-2 p-3">
+          <h2 class="[font:var(--mosaik-typography-headline5)]">{{ presenter.loc.startingContexts }}</h2>
+          <p class="[font:var(--mosaik-typography-body2)] leading-relaxed text-[var(--mosaik-scheme-lowlight)]">{{ presenter.loc.startingContextsHint }}</p>
+          <div class="flex gap-1"><mosaik-badge [label]="presenter.loc.light" appearance="soft" /><mosaik-badge [label]="presenter.loc.dark" appearance="soft" /></div>
+          <div class="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--mosaik-scheme-highlight)] pt-2"><span class="[font:var(--mosaik-typography-caption)] text-[var(--mosaik-scheme-middlelight)]">{{ presenter.loc.localStart }}</span><mosaik-button [label]="presenter.loc.createProject" variant="primary" appearance="solid" [disabled]="!presenter.create.canExecute()" [isBusy]="presenter.create.executing()" (click)="presenter.create.execute()" /></div>
+        </div></mosaik-card-content></mosaik-card>
+      </div>
+      <mosaik-card class="block min-w-0"><mosaik-card-content class="[--card-content-padding-top:0px] [--card-content-padding-right:0px] [--card-content-padding-bottom:0px] [--card-content-padding-left:0px]"><div class="flex flex-col gap-2 p-3">
+        <p class="[font:var(--mosaik-typography-overline)] tracking-widest text-[var(--mosaik-scheme-middlelight)]">{{ presenter.loc.yourStartingPoint }}</p><h2 class="[font:var(--mosaik-typography-headline5)]">{{ presenter.loc.systemGrowsTogether }}</h2>
+        <p class="mt-1 flex items-center gap-1"><mosaik-icon icon="stop" />{{ presenter.loc.tokensAndRelations }}</p><p class="flex items-center gap-1"><mosaik-icon icon="choose-columns" />{{ presenter.loc.componentsAndStates }}</p><p class="flex items-center gap-1"><mosaik-icon icon="code" />{{ presenter.loc.docsAndSources }}</p>
+        <p class="mt-1 [font:var(--mosaik-typography-body2)] leading-relaxed text-[var(--mosaik-scheme-lowlight)]">{{ presenter.loc.createEmptyHint }}</p>
+      </div></mosaik-card-content></mosaik-card>
+    </div>
+  } @else {
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1"><h2 class="[font:var(--mosaik-typography-subtitle2)]">{{ presenter.loc.yourProjects }}</h2><mosaik-badge [label]="presenter.projects().length.toString()" appearance="soft" size="small" /></div>
+        <div class="flex flex-wrap gap-1"><mosaik-button size="small" [label]="presenter.loc.active" [appearance]="presenter.filter() === 'active' ? 'soft' : 'plain'" (click)="presenter.setFilter.execute('active')" /><mosaik-button size="small" [label]="presenter.loc.archived" [appearance]="presenter.filter() === 'archived' ? 'soft' : 'plain'" (click)="presenter.setFilter.execute('archived')" /><mosaik-button size="small" [label]="presenter.loc.all" [appearance]="presenter.filter() === 'all' ? 'soft' : 'plain'" (click)="presenter.setFilter.execute('all')" /></div>
+      </div>
+      <div class="flex items-center gap-1"><mosaik-searchbox class="w-29" size="small" [placeholder]="presenter.loc.searchProjects" [attr.aria-label]="presenter.loc.searchProjects" [formField]="presenter.searchForm.query" (searched)="presenter.reload.execute()" /><mosaik-button size="small" icon="search" [label]="presenter.loc.search" appearance="plain" [isBusy]="presenter.loading()" (click)="presenter.reload.execute()" /></div>
+    </div>
+    @if (presenter.loading()) { <p role="status" class="[font:var(--mosaik-typography-caption)]">{{ presenter.loc.loading }}</p> }
+    <div class="grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+      @for (project of presenter.projects(); track project.id) {
+        <mosaik-card class="block min-w-0 overflow-hidden [--card-padding-top:0px] [--card-padding-right:0px] [--card-padding-bottom:0px] [--card-padding-left:0px]"><mosaik-card-content class="[--card-content-padding-top:0px] [--card-content-padding-right:0px] [--card-content-padding-bottom:0px] [--card-content-padding-left:0px]">
+          <div class="flex h-22.5 flex-col justify-between overflow-hidden border-b border-[var(--mosaik-scheme-highlight)] bg-[color-mix(in_oklab,var(--mosaik-scheme-surface)_97%,var(--mosaik-scheme-foreground))] p-3">
+            <div class="flex items-center gap-1 [font:var(--mosaik-typography-caption)] text-[var(--mosaik-scheme-middlelight)]"><mosaik-icon icon="folder-open" /><code class="truncate">{{ project.namespace }}</code></div>
+            <div class="my-2 flex items-end justify-between gap-2"><span class="break-words [font:var(--mosaik-typography-headline4)] tracking-tight">{{ project.name }}</span><mosaik-icon icon="stop" class="opacity-30 [--icon-size:calc(var(--mosaik-layout-space)*6)]" /></div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-2 p-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1"><h2 class="break-words [font:var(--mosaik-typography-subtitle1)] font-semibold">{{ project.name }}</h2><mosaik-badge [label]="project.archivedAt ? presenter.loc.archived : presenter.loc.local" [variant]="project.archivedAt ? 'warning' : 'neutral'" appearance="soft" size="small" /></div>
+            <p class="truncate [font:var(--mosaik-typography-caption)] text-[var(--mosaik-scheme-lowlight)]">{{ project.namespace }}</p>
+            <div class="flex items-center gap-1 [font:var(--mosaik-typography-caption)] text-[var(--mosaik-scheme-middlelight)]"><mosaik-icon icon="restore" /><span>{{ presenter.loc.revision }} {{ project.currentRevision }}</span><span>·</span><span>{{ presenter.loc.projectPackage }}</span></div>
+            <div class="mt-1 flex flex-wrap items-center justify-between gap-1"><span class="[font:var(--mosaik-typography-caption)] text-[var(--mosaik-scheme-middlelight)]">{{ presenter.loc.updated }} {{ project.updatedAt | date:'dd.MM.yyyy' }}</span><mosaik-button size="small" [label]="presenter.loc.open" icon="arrow-right" appearance="outline" (click)="presenter.open.execute(project.id)" /></div>
+            <div class="flex flex-wrap gap-1 border-t border-[var(--mosaik-scheme-highlight)] pt-1">
+              @if (!project.archivedAt) { <mosaik-button size="small" [label]="presenter.loc.duplicate" appearance="plain" [disabled]="!presenter.duplicate.canExecute()" (click)="presenter.duplicate.execute(project)" /> }
+              <mosaik-button size="small" [label]="project.archivedAt ? presenter.loc.restore : presenter.loc.archive" appearance="plain" [disabled]="!presenter.toggleArchive.canExecute()" (click)="presenter.toggleArchive.execute(project)" />
+              @if (project.archivedAt) {
+                <mosaik-press-button size="small" icon="trash" variant="danger" appearance="outline" [label]="presenter.loc.deleteProject" [attr.aria-label]="presenter.loc.deleteProject + ': ' + project.name + '. ' + presenter.loc.deleteHoldHint" [duration]="presenter.deleteHoldDuration" [disabled]="!presenter.deleteProject.canExecute()" [isBusy]="presenter.deletingId() === project.id" (pressed)="presenter.deleteProject.execute(project)" />
+              }
+            </div>
+            @if (project.archivedAt) { <p class="[font:var(--mosaik-typography-caption)] leading-relaxed text-[var(--mosaik-scheme-lowlight)]">{{ presenter.loc.deleteHoldHint }}</p> }
+          </div>
+        </mosaik-card-content></mosaik-card>
+      }
+      @if (!presenter.searching()) {
+        <div class="flex min-h-44 flex-col items-center justify-center gap-2 rounded-[var(--mosaik-layout-radius)] border border-dashed border-[var(--mosaik-scheme-highlight)] p-3 text-center"><mosaik-icon icon="import" class="[--icon-size:calc(var(--mosaik-layout-space)*3)] text-[var(--mosaik-scheme-middlelight)]" /><h2 class="[font:var(--mosaik-typography-subtitle1)]">{{ presenter.loc.bringYourSystem }}</h2><p class="max-w-52 [font:var(--mosaik-typography-caption)] leading-relaxed text-[var(--mosaik-scheme-middlelight)]">{{ presenter.loc.importSourcesHint }}</p><mosaik-button size="small" [label]="presenter.loc.discoverImport" icon="arrow-right" appearance="outline" (click)="presenter.importProject.execute()" /></div>
+      }
+    </div>
+    @if (!presenter.projects().length && !presenter.loading()) {
+      <div class="flex flex-col gap-1 py-2"><h2 class="[font:var(--mosaik-typography-headline6)]">{{ presenter.searching() ? presenter.loc.noResults : presenter.loc.emptyProjects }}</h2><p class="[font:var(--mosaik-typography-body2)] text-[var(--mosaik-scheme-lowlight)]">{{ presenter.searching() ? presenter.loc.noResultsHint : presenter.loc.emptyProjectsHint }}</p></div>
+    }
+    <div class="mt-2 flex flex-wrap items-start gap-2 border-y border-[var(--mosaik-scheme-highlight)] py-3"><span class="[font:var(--mosaik-typography-caption)] text-[var(--mosaik-scheme-middlelight)]">{{ presenter.loc.principleIndex }}</span><div><h2 class="[font:var(--mosaik-typography-subtitle2)]">{{ presenter.loc.moreThanPalette }}</h2><p class="mt-1 [font:var(--mosaik-typography-caption)] text-[var(--mosaik-scheme-middlelight)]">{{ presenter.loc.commonContext }}</p></div></div>
+  }
+</section>

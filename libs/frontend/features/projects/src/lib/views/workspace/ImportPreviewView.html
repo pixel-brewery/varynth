@@ -1,0 +1,98 @@
+@if (presenter.preview(); as preview) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content slot="content">
+      <div class="flex min-w-0 flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <div>
+            <h2 class="[font:var(--mosaik-typography-headline5)]">
+              {{ presenter.loc.previewTitle }}
+            </h2>
+            <p class="mt-1 [font:var(--mosaik-typography-body2)]">
+              {{ presenter.loc.reviewBeforeCommit }}
+            </p>
+          </div>
+          <mosaik-button
+            size="small"
+            [label]="presenter.loc.changeSelection"
+            appearance="plain"
+            (click)="presenter.changeSelectionCommand.execute()"
+          />
+        </div>
+        <div class="flex flex-wrap gap-1">
+          <mosaik-badge
+            [label]="`${preview.document.tokenSets.length} ${presenter.loc.tokenSetCount}`"
+            appearance="soft"
+            size="small"
+          />
+          <mosaik-badge
+            [label]="`${preview.document.contexts.length} ${presenter.loc.themes}`"
+            appearance="soft"
+            size="small"
+          />
+          <mosaik-badge
+            [label]="`${preview.document.components.length} ${presenter.loc.components}`"
+            appearance="soft"
+            size="small"
+          />
+          <mosaik-badge
+            [label]="`${preview.assets.length} ${presenter.loc.assets}`"
+            appearance="soft"
+            size="small"
+          />
+          <mosaik-badge
+            [label]="`${preview.originals.length} ${presenter.loc.originalCount}`"
+            appearance="soft"
+            size="small"
+          />
+          <mosaik-badge
+            [label]="`${presenter.differences().changeCount} ${presenter.loc.changedValues}`"
+            appearance="soft"
+            size="small"
+          />
+        </div>
+        <div class="flex max-h-48 min-w-0 flex-col gap-1 overflow-auto">
+          @for (diagnostic of preview.diagnostics; track $index) {
+            <mosaik-message
+              [header]="diagnostic.code"
+              [content]="diagnostic.message"
+              [variant]="diagnostic.severity === 'error' ? 'danger' : 'warning'"
+            />
+          } @empty {
+            <mosaik-message [header]="presenter.loc.noDiagnostics" variant="success" />
+          }
+        </div>
+        <mosaik-expander [header]="presenter.loc.recognizedSources">
+          @for (set of preview.document.tokenSets; track set.id) {
+            <div class="flex flex-wrap items-center justify-between gap-1 py-1">
+              <code class="break-all [font:var(--mosaik-typography-caption)]">{{ set.path }}</code
+              ><mosaik-icon icon="arrow-right" /><span>{{ set.name }}</span>
+            </div>
+          }
+        </mosaik-expander>
+        <varynth-definition-diff
+          [differences]="presenter.differences()"
+          [before]="presenter.loc.before"
+          [after]="presenter.loc.after"
+        />
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.limitedDiff }}
+        </p>
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.hasErrors() ? presenter.loc.importErrors : presenter.loc.previewHint }}
+        </p>
+      </div>
+    </mosaik-card-content>
+    <mosaik-card-actions slot="actions">
+      <mosaik-button
+        size="small"
+        [label]="presenter.loc.applyImport"
+        icon="arrow-right"
+        variant="primary"
+        appearance="solid"
+        [disabled]="!presenter.applyCommand.canExecute()"
+        [isBusy]="presenter.applyCommand.isExecuting()"
+        (click)="presenter.applyCommand.execute()"
+      />
+    </mosaik-card-actions>
+  </mosaik-card>
+}

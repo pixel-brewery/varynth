@@ -1,0 +1,230 @@
+@if (presenter.project(); as project) {
+  @if (presenter.component(); as component) {
+    @if (presenter.details(); as details) {
+      <div class="flex min-w-0 flex-col gap-3">
+        <mosaik-card class="block min-w-0"
+          ><mosaik-card-content slot="content"
+            ><div class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <div>
+                  <p class="mb-1 [font:var(--mosaik-typography-overline)]">
+                    {{ project.name }} / {{ component.name }}
+                  </p>
+                  <h2 class="[font:var(--mosaik-typography-headline5)]">
+                    {{ component.name }}
+                  </h2>
+                </div>
+                <mosaik-badge
+                  [label]="
+                    component.bindings.length
+                      ? presenter.loc.tokenBound
+                      : presenter.loc.catalogEntry
+                  "
+                  appearance="soft"
+                  size="small"
+                />
+              </div>
+              @if (component.description) {
+                <p class="[font:var(--mosaik-typography-body2)]">
+                  {{ component.description }}
+                </p>
+              }
+              @if (
+                !details.preview &&
+                presenter.pattern().kind !== 'generic' &&
+                presenter.pattern().kind !== 'badge'
+              ) {
+                <div
+                  class="flex flex-wrap items-center gap-1 [font:var(--mosaik-typography-caption)]"
+                >
+                  <span>{{ presenter.loc.state }}</span
+                  ><mosaik-segment size="small"
+                    ><mosaik-segment-item
+                      [label]="presenter.loc.defaultState"
+                      [isChecked]="!presenter.disabledState()"
+                      (checked)="presenter.showStateCommand.execute(false)" /><mosaik-segment-item
+                      [label]="presenter.loc.disabledState"
+                      [isChecked]="presenter.disabledState()"
+                      (checked)="presenter.showStateCommand.execute(true)" /></mosaik-segment
+                  ><span class="ml-auto">{{ presenter.contextLabel() }}</span>
+                </div>
+              }
+              @if (details.preview; as preview) {
+                @if (preview.previewable) {
+                  <varynth-project-raster-preview
+                    class="min-w-0"
+                    [artifactId]="preview.id"
+                    [projectId]="project.id"
+                    [revision]="project.currentRevision"
+                    [name]="component.name"
+                    height="180px"
+                  />
+                } @else {
+                  <mosaik-empty-state
+                    iconSize="small"
+                    [content]="presenter.loc.previewDownloadOnly"
+                  />
+                }
+                <p class="[font:var(--mosaik-typography-caption)]">
+                  {{ presenter.loc.referencePreviewHint }}
+                </p>
+                <mosaik-button
+                  size="small"
+                  [label]="presenter.loc.downloadPreview"
+                  icon="download"
+                  appearance="plain"
+                  [disabled]="!presenter.downloadCommand.canExecute()"
+                  (click)="
+                    presenter.downloadCommand.execute({
+                      kind: 'asset',
+                      artifactId: preview.id,
+                      path: preview.path,
+                    })
+                  "
+                />
+              } @else if (presenter.pattern(); as pattern) {
+                @switch (pattern.kind) {
+                  @case ('badge') {
+                    <mosaik-badge [label]="component.name" appearance="solid" variant="primary" />
+                  }
+                  @case ('generic') {
+                    <mosaik-empty-state
+                      icon="choose-columns"
+                      iconSize="small"
+                      [content]="presenter.loc.noOriginalPreview"
+                    />
+                  }
+                  @default {
+                    <mosaik-button
+                      [label]="component.name"
+                      [icon]="pattern.kind === 'button' ? 'arrow-right' : ''"
+                      [appearance]="pattern.kind === 'button' ? 'solid' : 'plain'"
+                      variant="primary"
+                      [disabled]="presenter.disabledState()"
+                      (click)="presenter.sampleCommand.execute()"
+                    />
+                  }
+                }
+                @if (pattern.kind !== 'generic') {
+                  <p class="[font:var(--mosaik-typography-caption)]">
+                    {{ presenter.loc.componentPatternHint }}
+                  </p>
+                }
+              }
+            </div></mosaik-card-content
+          ></mosaik-card
+        >
+        <mosaik-card class="block min-w-0"
+          ><mosaik-card-content slot="content"
+            ><div class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <h2 class="[font:var(--mosaik-typography-headline5)]">
+                  {{ presenter.loc.connectedTokens }}
+                </h2>
+                <mosaik-button
+                  size="small"
+                  [label]="presenter.loc.openWorkspace"
+                  icon="arrow-right"
+                  appearance="plain"
+                  (click)="presenter.navigateCommand.execute('tokens')"
+                />
+              </div>
+              <div class="min-w-0 overflow-auto">
+                <mosaik-table
+                  appearance="plain"
+                  columns="minmax(130px,.8fr) minmax(200px,1.4fr) minmax(130px,1fr)"
+                  class="block min-w-[calc(var(--mosaik-layout-space)*58)]"
+                  ><mosaik-table-header
+                    ><mosaik-table-header-row
+                      ><mosaik-table-header-cell
+                        [text]="presenter.loc.binding" /><mosaik-table-header-cell
+                        [text]="presenter.loc.token" /><mosaik-table-header-cell
+                        [text]="
+                          presenter.loc.resolved
+                        " /></mosaik-table-header-row></mosaik-table-header
+                  ><mosaik-table-body>
+                    @for (binding of details.bindings; track $index) {
+                      <mosaik-table-body-row
+                        ><mosaik-table-body-cell [text]="binding.property" /><mosaik-table-body-cell
+                          [text]="binding.tokenPath"
+                        /><mosaik-table-body-cell>
+                          @if (binding.token; as token) {
+                            <div class="flex items-center gap-1">
+                              @if (
+                                token.type === 'color' && (token.value | colorCss) !== 'transparent'
+                              ) {
+                                <mosaik-color-swatch
+                                  size="small"
+                                  [readonly]="true"
+                                  [hasBackground]="true"
+                                  [value]="token.value | colorCss"
+                                  aria-hidden="true"
+                                />
+                              }
+                              <code class="[font:var(--mosaik-typography-caption)]">{{
+                                token.value | tokenText
+                              }}</code>
+                            </div>
+                          } @else {
+                            {{ presenter.loc.missingValue }}
+                          }
+                        </mosaik-table-body-cell></mosaik-table-body-row
+                      >
+                    }
+                  </mosaik-table-body></mosaik-table
+                >
+              </div>
+              @if (!details.bindings.length) {
+                <p>{{ presenter.loc.noBindings }}</p>
+              }
+            </div></mosaik-card-content
+          ></mosaik-card
+        >
+        @if (
+          details.variants.length || details.documentedVariants.length || details.definitions.length
+        ) {
+          <mosaik-card class="block min-w-0"
+            ><mosaik-card-content slot="content"
+              ><div class="flex flex-col gap-2">
+                <h2 class="[font:var(--mosaik-typography-headline5)]">
+                  {{ presenter.loc.variants }}
+                </h2>
+                <dl class="grid gap-1 [font:var(--mosaik-typography-body2)]">
+                  @for (variant of details.variants; track variant.name) {
+                    <dt>{{ variant.name }}</dt>
+                    <dd>{{ variant.value | valueText }}</dd>
+                  }
+                </dl>
+                @for (variant of details.documentedVariants; track variant.id) {
+                  <pre
+                    class="whitespace-pre-wrap break-all [font:var(--mosaik-typography-caption)]"
+                    >{{ variant.value | valueText }}</pre>
+                }
+                @if (details.definitions.length) {
+                  <h3 class="[font:var(--mosaik-typography-subtitle2)]">
+                    {{ presenter.loc.propertyDefinitions }}
+                  </h3>
+                  <dl class="grid gap-1 [font:var(--mosaik-typography-caption)]">
+                    @for (definition of details.definitions; track definition.name) {
+                      <dt>{{ definition.name }}</dt>
+                      <dd>
+                        <pre class="whitespace-pre-wrap break-all">{{
+                          definition.value | valueText
+                        }}</pre>
+                      </dd>
+                    }
+                  </dl>
+                }
+              </div></mosaik-card-content
+            ></mosaik-card
+          >
+        }
+        <mosaik-expander [header]="presenter.loc.componentMetadata">
+          <pre
+            class="max-h-64 overflow-auto whitespace-pre-wrap break-all p-2 [font:var(--mosaik-typography-caption)]"
+            >{{ component.metadata | valueText }}</pre>
+        </mosaik-expander>
+      </div>
+    }
+  }
+}

@@ -1,0 +1,42 @@
+@if (presenter.errors().length || presenter.warnings().length) {
+  <section
+    class="resolution-diagnostics"
+    [attr.aria-label]="presenter.loc.diagnostics"
+    tabindex="0"
+  >
+    @if (presenter.errors().length) {
+      <mosaik-message
+        [header]="presenter.errorHeader()"
+        [content]="presenter.loc.resolutionErrorsHint"
+        variant="danger"
+      />
+      <ul class="resolution-diagnostic-list">
+        @for (diagnostic of presenter.errors(); track $index) {
+          <li>
+            <strong>{{ diagnostic.code }}</strong>
+            <p>{{ diagnostic.message }}</p>
+            @if (diagnostic.path) {
+              <code>{{ diagnostic.path }}</code>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @if (presenter.warnings().length) {
+      <mosaik-expander [header]="presenter.warningHeader()" [isExpanded]="false">
+        <p class="resolution-diagnostic-hint">{{ presenter.loc.resolutionWarningsHint }}</p>
+        <ul class="resolution-diagnostic-list">
+          @for (diagnostic of presenter.warnings(); track $index) {
+            <li>
+              <strong>{{ diagnostic.code }}</strong>
+              <p>{{ diagnostic.message }}</p>
+              @if (diagnostic.path) {
+                <code>{{ diagnostic.path }}</code>
+              }
+            </li>
+          }
+        </ul>
+      </mosaik-expander>
+    }
+  </section>
+}

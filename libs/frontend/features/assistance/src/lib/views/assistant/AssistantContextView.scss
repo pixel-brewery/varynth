@@ -1,0 +1,9 @@
+@use '../product-copy';
+
+.context-actions mosaik-button {
+  max-width: 100%;
+}
+.source-note strong {
+  display: block;
+  font: var(--mosaik-typography-subtitle2);
+}

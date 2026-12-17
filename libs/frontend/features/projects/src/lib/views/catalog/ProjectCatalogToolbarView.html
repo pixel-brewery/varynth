@@ -1,0 +1,50 @@
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="flex items-center gap-1">
+      <h2 class="[font:var(--mosaik-typography-subtitle2)]">
+        {{ presenter.loc.yourProjects }}
+      </h2>
+      <mosaik-badge [label]="presenter.count()" appearance="soft" size="small" />
+    </div>
+    <mosaik-segment
+      size="small"
+      [attr.aria-label]="presenter.loc.projectStatusFilter"
+      [disabled]="presenter.setFilter.isExecuting()"
+    >
+      <mosaik-segment-item
+        [label]="presenter.loc.active"
+        [isChecked]="presenter.filter() === 'active'"
+        (checked)="presenter.setFilter.execute('active')"
+      />
+      <mosaik-segment-item
+        [label]="presenter.loc.archived"
+        [isChecked]="presenter.filter() === 'archived'"
+        (checked)="presenter.setFilter.execute('archived')"
+      />
+      <mosaik-segment-item
+        [label]="presenter.loc.all"
+        [isChecked]="presenter.filter() === 'all'"
+        (checked)="presenter.setFilter.execute('all')"
+      />
+    </mosaik-segment>
+  </div>
+  <div class="flex flex-wrap items-center gap-1">
+    <mosaik-searchbox
+      class="w-29 max-w-full"
+      size="small"
+      [placeholder]="presenter.loc.searchProjects"
+      [attr.aria-label]="presenter.loc.searchProjects"
+      [formField]="presenter.searchForm.query"
+      (searched)="presenter.searched.execute($event.query)"
+    />
+    <mosaik-button
+      size="small"
+      icon="search"
+      [label]="presenter.loc.search"
+      appearance="plain"
+      [isBusy]="presenter.loading()"
+      [disabled]="!presenter.search.canExecute()"
+      (click)="presenter.search.execute()"
+    />
+  </div>
+</div>

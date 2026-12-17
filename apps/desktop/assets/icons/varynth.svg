@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <title>Varynth app icon</title>
+  <defs>
+    <path id="tile" d="M304 80H720C862 80 944 162 944 304V720C944 862 862 944 720 944H304C162 944 80 862 80 720V304C80 162 162 80 304 80Z"/>
+    <linearGradient id="graphite" x1="160" y1="80" x2="850" y2="944" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#55565b"/>
+      <stop offset=".35" stop-color="#303135"/>
+      <stop offset=".72" stop-color="#202124"/>
+      <stop offset="1" stop-color="#121315"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0" cy="0" r="1" gradientTransform="translate(245 105) rotate(47) scale(810 740)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".18"/>
+      <stop offset=".62" stop-color="#fff" stop-opacity=".025"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="350" y1="80" x2="680" y2="944" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".48"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="pearl" x1="320" y1="290" x2="680" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#e9e9eb"/>
+    </linearGradient>
+    <filter id="shadow" x="32" y="48" width="960" height="960" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#101114" flood-opacity=".24"/>
+    </filter>
+    <filter id="relief" x="220" y="240" width="584" height="560" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="7" stdDeviation="4" flood-color="#08090b" flood-opacity=".48"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <use href="#tile" transform="translate(0 8)" fill="#0d0e10"/>
+    <use href="#tile" fill="url(#graphite)"/>
+    <use href="#tile" fill="url(#light)"/>
+    <use href="#tile" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M304 89H720C856 89 935 168 935 304V720C935 856 856 935 720 935H304C168 935 89 856 89 720V304C89 168 168 89 304 89Z" stroke="#fff" stroke-opacity=".07" stroke-width="2"/>
+  </g>
+  <g filter="url(#relief)">
+    <path d="M272 308 512 716 752 308M392 308 512 500 632 308" stroke="url(#pearl)" stroke-width="67.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

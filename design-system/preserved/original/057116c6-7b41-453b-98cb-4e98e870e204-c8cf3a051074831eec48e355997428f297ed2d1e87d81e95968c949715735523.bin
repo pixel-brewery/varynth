@@ -1,0 +1,98 @@
+<section class="product-page mx-auto flex w-full flex-col gap-3 p-3 md:p-4">
+  <header class="product-heading flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="eyebrow">{{ presenter.loc.connections }}</p>
+      <h1>{{ presenter.loc.connectionsLead }}</h1>
+      <p class="heading-copy">{{ presenter.loc.connectionsHint }}</p>
+    </div>
+    <div class="flex flex-wrap gap-1">
+      <mosaik-button [label]="presenter.loc.refresh" appearance="plain" [isBusy]="presenter.reload.executing()" (click)="presenter.reload.execute()" />
+      <mosaik-button [label]="presenter.loc.assistant" icon="sparkle" appearance="outline" (click)="presenter.openAssistant.execute()" />
+    </div>
+  </header>
+  @if (presenter.error(); as error) { <mosaik-message variant="danger" [header]="presenter.loc.error" [content]="error" /> }
+  @if (presenter.notice(); as notice) { <mosaik-message [variant]="presenter.noticeVariant()" [content]="notice" /> }
+  <div class="connection-layout grid min-w-0 items-start gap-3">
+    <nav class="connection-list flex min-w-0 flex-col gap-1.5" [attr.aria-label]="presenter.loc.selectConnection">
+      @for (card of presenter.cards(); track card.connection.id) {
+        <mosaik-button class="surface-button connection-item" [class.selected]="card.selected" appearance="plain" variant="neutral" [disabled]="presenter.busy()" [attr.aria-pressed]="card.selected" [attr.aria-label]="card.label" (click)="presenter.selectConnection.execute(card.connection.id)">
+          <div slot="label" class="connection-content flex min-w-0 items-center gap-1.5">
+            <span class="identity-icon"><mosaik-icon [icon]="card.icon" /></span>
+            <span class="connection-identity min-w-0 flex-1"><strong>{{ card.label }}</strong><span>{{ card.description }}</span></span>
+            <mosaik-badge [label]="card.stateLabel" [variant]="card.variant" appearance="soft" />
+          </div>
+        </mosaik-button>
+      }
+    </nav>
+    @if (presenter.selected(); as connection) {
+      <mosaik-card class="product-card block min-w-0">
+        <mosaik-card-content>
+          <div class="card-body flex min-w-0 flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><p class="eyebrow">{{ connection.kind === 'api-key' ? presenter.loc.connectionSource : presenter.loc.native }}</p><h2>{{ presenter.selectedLabel() }}</h2></div>
+              @if (presenter.selectedCard(); as card) { <mosaik-badge [label]="card.stateLabel" [variant]="card.variant" appearance="soft" /> }
+            </div>
+            <dl class="property-list">
+              <div><dt>{{ presenter.loc.connectionType }}</dt><dd>{{ connection.kind === 'api-key' ? presenter.loc.api : presenter.loc.native }}</dd></div>
+              <div><dt>{{ presenter.loc.connectionScope }}</dt><dd>{{ connection.id === 'codex-native' ? presenter.loc.loginAndStatus : presenter.loc.explanationAndProposals }}</dd></div>
+              <div><dt>{{ presenter.loc.connectionStorage }}</dt><dd>{{ connection.kind === 'api-key' ? presenter.loc.session : presenter.loc.ownProfile }}</dd></div>
+            </dl>
+            @if (connection.kind === 'api-key') {
+              <section class="flex min-w-0 flex-col gap-2">
+                <h3>{{ presenter.loc.accessHeading }}</h3>
+                <p class="product-copy">{{ presenter.loc.apiHint }}</p>
+                <mosaik-passwordbox [label]="presenter.loc.keyLabel" [placeholder]="presenter.loc.keyPlaceholder" [autocomplete]="false" [readonly]="presenter.busy()" [formField]="presenter.keyForm.apiKey" (keydown.enter)="presenter.connectCommand.execute()" />
+                <p class="supporting-copy">{{ presenter.loc.apiVerificationHint }}</p>
+                <div class="flex flex-wrap gap-1">
+                  <mosaik-button [label]="presenter.loc.connect" variant="primary" appearance="solid" [disabled]="!presenter.connectCommand.canExecute()" [isBusy]="presenter.connectCommand.executing()" (click)="presenter.connectCommand.execute()" />
+                  <mosaik-button [label]="presenter.loc.check" appearance="plain" [disabled]="!presenter.probeCommand.canExecute()" [isBusy]="presenter.probeCommand.executing()" (click)="presenter.probeCommand.execute()" />
+                </div>
+              </section>
+            } @else {
+              <section class="flex min-w-0 flex-col gap-2">
+                <h3>{{ presenter.loc.nativeHeading }}</h3>
+                <p class="product-copy">{{ presenter.loc.nativeHint }}</p>
+                <mosaik-message [variant]="connection.id === 'codex-native' ? 'warning' : 'info'" [content]="connection.id === 'codex-native' ? presenter.loc.codexScope : presenter.loc.claudeScope" />
+                <div class="flex flex-wrap gap-1">
+                  @if (connection.id === 'codex-native') {
+                    <mosaik-button [label]="presenter.loc.loginDevice" variant="primary" appearance="solid" [disabled]="!presenter.loginCommand.canExecute()" [isBusy]="presenter.loginCommand.executing()" (click)="presenter.loginCommand.execute('chatgpt-device')" />
+                  } @else {
+                    <mosaik-button [label]="presenter.loc.loginSubscription" variant="primary" appearance="solid" [disabled]="!presenter.loginCommand.canExecute()" [isBusy]="presenter.loginCommand.executing()" (click)="presenter.loginCommand.execute('subscription')" />
+                    <mosaik-button [label]="presenter.loc.loginConsole" appearance="outline" [disabled]="!presenter.loginCommand.canExecute()" (click)="presenter.loginCommand.execute('console')" />
+                  }
+                  <mosaik-button [label]="presenter.loc.check" appearance="plain" [disabled]="!presenter.probeCommand.canExecute()" [isBusy]="presenter.probeCommand.executing()" (click)="presenter.probeCommand.execute()" />
+                </div>
+              </section>
+              @if (presenter.auth(); as auth) {
+                <section class="auth-status flex min-w-0 flex-col gap-2" aria-live="polite">
+                  <h3>{{ presenter.authLabel() }}</h3>
+                  @if (auth.interaction; as interaction) {
+                    <p class="product-copy">{{ presenter.loc.loginHint }}</p>
+                    @if (interaction.url; as url) { <mosaik-anchor [href]="url" target="_blank" rel="noopener noreferrer" data-varynth-external="native-auth" [attr.data-varynth-auth-operation]="auth.operationId" [label]="presenter.loc.openLogin" /> }
+                    @if (interaction.code; as code) { <p class="device-code">{{ presenter.loc.deviceCode }}: <code>{{ code }}</code></p> }
+                    @if (presenter.authField()) {
+                      <mosaik-passwordbox [label]="presenter.loc.responseCode" [autocomplete]="false" [readonly]="presenter.busy()" [formField]="presenter.responseForm.code" (keydown.enter)="presenter.respondCommand.execute()" />
+                      <div><mosaik-button [label]="presenter.loc.submitResponse" appearance="outline" [disabled]="!presenter.respondCommand.canExecute()" [isBusy]="presenter.respondCommand.executing()" (click)="presenter.respondCommand.execute()" /></div>
+                    }
+                    @if (presenter.multipleAuthFields()) { <mosaik-message variant="warning" [content]="presenter.loc.unsupportedInteraction" /> }
+                  }
+                  @if (presenter.authFailure(); as failure) { <mosaik-message variant="danger" [content]="failure" /> }
+                  @if (auth.state === 'cancelled') { <p class="product-copy">{{ presenter.loc.loginEndedHint }}</p> }
+                  <div class="flex flex-wrap gap-1">
+                    <mosaik-button [label]="presenter.loc.refreshLogin" appearance="outline" [disabled]="!presenter.refreshAuthCommand.canExecute()" [isBusy]="presenter.refreshAuthCommand.executing()" (click)="presenter.refreshAuthCommand.execute()" />
+                    <mosaik-button [label]="presenter.loc.cancelLogin" appearance="plain" [disabled]="!presenter.cancelAuthCommand.canExecute()" [isBusy]="presenter.cancelAuthCommand.executing()" (click)="presenter.cancelAuthCommand.execute()" />
+                  </div>
+                </section>
+              }
+            }
+            <footer class="card-footer flex flex-wrap items-center justify-between gap-2">
+              <span class="supporting-copy">{{ connection.kind === 'api-key' ? presenter.loc.session : presenter.loc.ownProfile }}</span>
+              <mosaik-button [label]="presenter.loc.disconnect" appearance="plain" variant="danger" [disabled]="!presenter.disconnectCommand.canExecute()" [isBusy]="presenter.disconnectCommand.executing()" (click)="presenter.disconnectCommand.execute()" />
+            </footer>
+          </div>
+        </mosaik-card-content>
+      </mosaik-card>
+    }
+  </div>
+  <mosaik-message variant="info" [header]="presenter.loc.connectionPrinciple" [content]="presenter.loc.connectionPrincipleHint" />
+</section>

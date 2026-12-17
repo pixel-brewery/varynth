@@ -1,0 +1,28 @@
+@if (presenter.visible()) {
+  <div
+    class="workspace-status"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="presenter.loc.workspaceStatus"
+  >
+    @if (presenter.error(); as error) {
+      <mosaik-message
+        role="alert"
+        variant="danger"
+        [header]="presenter.loc.error"
+        [content]="error"
+      />
+    }
+    @if (presenter.notice(); as notice) {
+      <mosaik-message
+        role="status"
+        [variant]="presenter.noticeVariant()"
+        [header]="presenter.noticeHeader()"
+        [content]="notice"
+      />
+    }
+    @if (presenter.busy()) {
+      <mosaik-message role="status" variant="neutral" [content]="presenter.busyLabel()" />
+    }
+  </div>
+}

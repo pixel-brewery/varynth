@@ -1,0 +1,45 @@
+@if (differences().length) {
+  <div
+    class="max-h-80 min-w-0 overflow-auto"
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="loc.changes"
+  >
+    <mosaik-table
+      appearance="plain"
+      columns="minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)"
+      class="block min-w-[calc(var(--mosaik-layout-space)*48)]"
+    >
+      <mosaik-table-header>
+        <mosaik-table-header-row>
+          <mosaik-table-header-cell [text]="loc.changes" />
+          <mosaik-table-header-cell [text]="before()" />
+          <mosaik-table-header-cell [text]="after()" />
+        </mosaik-table-header-row>
+      </mosaik-table-header>
+      <mosaik-table-body>
+        @for (difference of differences(); track difference.path) {
+          <mosaik-table-body-row>
+            <mosaik-table-body-cell
+              ><code class="break-all [font:var(--mosaik-typography-caption)]">{{
+                difference.path
+              }}</code></mosaik-table-body-cell
+            >
+            <mosaik-table-body-cell>
+              <pre
+                class="m-0 whitespace-pre-wrap break-all [font:var(--mosaik-typography-caption)]"
+                >{{ difference.before | valueText }}</pre>
+            </mosaik-table-body-cell>
+            <mosaik-table-body-cell>
+              <pre
+                class="m-0 whitespace-pre-wrap break-all [font:var(--mosaik-typography-caption)]"
+                >{{ difference.after | valueText }}</pre>
+            </mosaik-table-body-cell>
+          </mosaik-table-body-row>
+        }
+      </mosaik-table-body>
+    </mosaik-table>
+  </div>
+} @else {
+  <mosaik-empty-state iconSize="small" [header]="loc.noChanges" />
+}

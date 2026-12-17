@@ -1,0 +1,11 @@
+{
+  "name": "@varynth/backend-runtime",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./host": "./src/host/index.ts",
+    "./host-client": "./src/host-client/index.ts"
+  }
+}

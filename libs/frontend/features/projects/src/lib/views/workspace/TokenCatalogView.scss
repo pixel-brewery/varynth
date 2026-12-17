@@ -1,0 +1,7 @@
+.token-workspace-pane > * {
+  flex-shrink: 0;
+}
+.token-workspace-pane > .token-table-region {
+  flex: 1 1 0;
+  min-height: calc(var(--mosaik-layout-space) * 12);
+}

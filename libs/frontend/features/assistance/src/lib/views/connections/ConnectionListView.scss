@@ -1,0 +1,24 @@
+.connection-content {
+  width: 100%;
+  text-align: start;
+  white-space: normal;
+}
+.connection-identity strong {
+  display: block;
+  font: var(--mosaik-typography-subtitle2);
+}
+.connection-identity > span {
+  display: block;
+  font: var(--mosaik-typography-caption);
+}
+@container (max-width: 850px) {
+  .connection-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 620px) {
+  .connection-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

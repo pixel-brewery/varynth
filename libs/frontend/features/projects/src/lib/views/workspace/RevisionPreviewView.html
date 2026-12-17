@@ -1,0 +1,55 @@
+@if (presenter.revision(); as revision) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content slot="content">
+      <div class="flex min-w-0 flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <div>
+            <p class="mb-1 [font:var(--mosaik-typography-overline)]">
+              {{ presenter.loc.compare }}
+            </p>
+            <h2 class="[font:var(--mosaik-typography-headline5)]">
+              {{ presenter.loc.revision }} {{ revision.number }}
+              {{ presenter.loc.comparedToCurrent }}
+            </h2>
+          </div>
+          <mosaik-badge
+            [label]="`${presenter.differences().changeCount} ${presenter.loc.changes}`"
+            appearance="soft"
+            size="small"
+          />
+        </div>
+        <p class="[font:var(--mosaik-typography-body2)]">{{ revision.message }}</p>
+        <time class="[font:var(--mosaik-typography-caption)]">{{
+          revision.createdAt | date: 'dd.MM.yyyy HH:mm'
+        }}</time>
+        <varynth-definition-diff
+          [differences]="presenter.differences()"
+          [before]="presenter.loc.current"
+          [after]="`${presenter.loc.revision} ${revision.number}`"
+        />
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.limitedDiff }}
+        </p>
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.restoreRevisionHint }}
+        </p>
+      </div>
+    </mosaik-card-content>
+    <mosaik-card-actions slot="actions">
+      <mosaik-button
+        size="small"
+        [label]="presenter.loc.restoreRevision"
+        appearance="outline"
+        [disabled]="!presenter.restoreCommand.canExecute()"
+        (click)="presenter.restoreCommand.execute()"
+      />
+      <mosaik-button
+        size="small"
+        [label]="presenter.loc.exportRevision"
+        icon="download"
+        appearance="plain"
+        (click)="presenter.exportCommand.execute(revision.number)"
+      />
+    </mosaik-card-actions>
+  </mosaik-card>
+}

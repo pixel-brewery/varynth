@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../node_modules/@pixel-brewery/quivra/schemas/profile.schema.json",
+  "version": 1,
+  "files": {
+    "index.ts": "Index.jinja"
+  },
+  "modelFiles": [
+    { "kind": "interface", "directory": "models", "template": "Model.jinja" },
+    { "kind": "type", "directory": "models", "template": "Model.jinja" }
+  ],
+  "serviceFiles": [{ "directory": "services", "suffix": "ApiClient", "template": "Service.jinja" }],
+  "typescript": {
+    "interfacePrefix": "I",
+    "typeAliasPrefix": "I",
+    "preserveNullableAnnotations": true,
+    "broadHttp": true,
+    "objectIndexInterfaces": true
+  }
+}

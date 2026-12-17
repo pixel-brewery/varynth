@@ -1,0 +1,35 @@
+<div
+  class="grid min-w-0 items-start gap-3 lg:grid-cols-[calc(var(--mosaik-layout-space)*25)_minmax(0,1fr)]"
+>
+  <nav class="flex min-w-0 flex-col gap-3" [attr.aria-label]="presenter.loc.components">
+    <mosaik-menu>
+      @for (component of presenter.components(); track component.id) {
+        <mosaik-menu-item
+          [label]="component.name"
+          icon="stop"
+          size="small"
+          [isActive]="presenter.selectedId() === component.id"
+          (click)="presenter.selectCommand.execute(component.id)"
+        />
+      }
+    </mosaik-menu>
+    <div class="pt-2">
+      <mosaik-badge
+        [label]="`${presenter.components().length} ${presenter.loc.components}`"
+        size="small"
+        appearance="soft"
+      />
+      <p class="mt-1 [font:var(--mosaik-typography-caption)]">
+        {{ presenter.loc.componentNotice }}
+      </p>
+    </div>
+  </nav>
+  @if (presenter.selectedId() !== null) {
+    <varynth-component-detail class="contents" />
+  } @else {
+    <mosaik-empty-state
+      [header]="presenter.loc.noComponents"
+      [content]="presenter.loc.noComponentsHint"
+    />
+  }
+</div>

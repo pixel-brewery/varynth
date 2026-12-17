@@ -1,0 +1,91 @@
+<header class="flex flex-wrap items-start justify-between gap-3">
+  <div class="flex min-w-0 flex-col gap-1">
+    <p class="[font:var(--mosaik-typography-overline)]">
+      {{ presenter.copy.eyebrow }}
+    </p>
+    <h1 class="[font:var(--mosaik-typography-headline3)]">{{ presenter.copy.title }}.</h1>
+    <p class="[font:var(--mosaik-typography-body2)]">
+      {{ presenter.copy.description }}
+    </p>
+  </div>
+</header>
+<div class="account-layout grid items-start gap-3">
+  <mosaik-card appearance="soft" variant="neutral" class="min-w-0">
+    <mosaik-card-header>
+      <p class="[font:var(--mosaik-typography-headline5)]">varynth.</p>
+    </mosaik-card-header>
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2">
+        <h2 class="[font:var(--mosaik-typography-headline3)]">
+          {{ presenter.loc.editorialTitleFirst }}<br />{{ presenter.loc.editorialTitleSecond }}
+        </h2>
+        <p class="[font:var(--mosaik-typography-body2)]">
+          {{ presenter.loc.editorialBody }}
+        </p>
+        @for (benefit of presenter.loc.benefits; track benefit) {
+          <p class="flex items-center gap-1 [font:var(--mosaik-typography-caption)]">
+            <mosaik-icon
+              [icon]="$index === 0 ? 'link' : $index === 1 ? 'restore' : 'sparkle'"
+              size="small"
+            />
+            {{ benefit }}
+          </p>
+        }
+      </div>
+    </mosaik-card-content>
+  </mosaik-card>
+
+  <mosaik-card appearance="outline" class="min-w-0">
+    <mosaik-card-header>
+      <h2 class="[font:var(--mosaik-typography-headline5)]">
+        {{ presenter.loc.accountCard }}
+      </h2>
+      <mosaik-badge slot="suffix" [label]="presenter.loc.local" />
+    </mosaik-card-header>
+    <mosaik-card-content>
+      <div class="flex min-w-0 flex-col gap-2">
+        <p class="[font:var(--mosaik-typography-body2)]">
+          {{ presenter.loc.accountBody }}
+        </p>
+        <div class="flex items-start gap-1">
+          <mosaik-icon icon="folder-open" size="small" />
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <p class="[overflow-wrap:anywhere] [font:var(--mosaik-typography-subtitle1)]">
+              {{ presenter.workspaceName() }}
+            </p>
+            <p class="[font:var(--mosaik-typography-caption)]">
+              {{ presenter.surface }} · {{ presenter.loc.storageValue }}
+            </p>
+          </div>
+        </div>
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.accountHint }}
+        </p>
+        <mosaik-divider />
+        <div class="flex flex-wrap items-center gap-1">
+          <p class="[font:var(--mosaik-typography-caption)]">
+            {{ presenter.loc.cloud }}
+          </p>
+          <mosaik-badge [label]="presenter.loc.cloudLater" />
+        </div>
+      </div>
+    </mosaik-card-content>
+    <mosaik-card-actions>
+      <div class="flex flex-wrap gap-1">
+        <mosaik-button
+          variant="primary"
+          appearance="solid"
+          [label]="presenter.loc.continue"
+          icon="arrow-right"
+          (click)="presenter.navigateCommand.execute('/projects')"
+        />
+        <mosaik-button
+          [label]="presenter.loc.connections"
+          appearance="outline"
+          variant="neutral"
+          (click)="presenter.navigateCommand.execute('/connections')"
+        />
+      </div>
+    </mosaik-card-actions>
+  </mosaik-card>
+</div>

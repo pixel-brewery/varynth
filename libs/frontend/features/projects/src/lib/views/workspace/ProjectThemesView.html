@@ -1,0 +1,135 @@
+<ng-template #comparedValue let-token>
+  @if (token) {
+    <div class="flex min-w-0 items-center gap-1">
+      @if (token.type === 'color' && (token.value | colorCss) !== 'transparent') {
+        <mosaik-color-swatch
+          size="small"
+          [readonly]="true"
+          [hasBackground]="true"
+          [value]="token.value | colorCss"
+          aria-hidden="true"
+        />
+      }
+      <code class="break-all [font:var(--mosaik-typography-caption)]">{{
+        token.value | tokenText
+      }}</code>
+    </div>
+  } @else {
+    {{ presenter.loc.missingValue }}
+  }
+</ng-template>
+<div class="grid gap-3 md:grid-cols-2">
+  @for (context of presenter.contextCards(); track context.id) {
+    <mosaik-card class="block min-w-0">
+      <mosaik-card-content slot="content">
+        <div class="flex min-w-0 flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h2 class="break-words [font:var(--mosaik-typography-headline5)]">
+              {{ context.label }}
+            </h2>
+            @if (context.selected) {
+              <mosaik-badge [label]="presenter.loc.selected" appearance="soft" size="small" />
+            }
+          </div>
+          <p class="[font:var(--mosaik-typography-body2)]">
+            {{ presenter.loc.contextPreviewHint }}
+          </p>
+          <div class="flex min-w-0 flex-wrap gap-1">
+            @for (color of context.colors; track color.path) {
+              @if ((color.value | colorCss) !== 'transparent') {
+                <mosaik-color-swatch
+                  [name]="color.path"
+                  [value]="color.value | colorCss"
+                  [readonly]="true"
+                  [hasBackground]="true"
+                />
+              }
+            }
+          </div>
+        </div>
+      </mosaik-card-content>
+      @if (!context.selected) {
+        <mosaik-card-actions slot="actions">
+          <mosaik-button
+            size="small"
+            [label]="presenter.loc.selectContext"
+            appearance="plain"
+            (click)="presenter.selectContextCommand.execute(context.id)"
+          />
+        </mosaik-card-actions>
+      }
+    </mosaik-card>
+  }
+</div>
+@if (presenter.contexts().length > 1) {
+  <mosaik-card class="block min-w-0">
+    <mosaik-card-content slot="content">
+      <div class="flex min-w-0 flex-col gap-2">
+        <h2 class="[font:var(--mosaik-typography-headline5)]">
+          {{ presenter.loc.sameNameTwoValues }}
+        </h2>
+        <mosaik-segment
+          size="small"
+          [showScrollButtons]="true"
+          [attr.aria-label]="presenter.loc.compareWith"
+        >
+          @for (context of presenter.contexts(); track context.id) {
+            @if (context.id !== presenter.contextId()) {
+              <mosaik-segment-item
+                [label]="context.label"
+                [isChecked]="presenter.compareId() === context.id"
+                (checked)="presenter.compareCommand.execute(context.id)"
+              />
+            }
+          }
+        </mosaik-segment>
+        <div class="min-w-0 overflow-auto">
+          <mosaik-table
+            appearance="plain"
+            columns="minmax(200px,1.5fr) minmax(140px,1fr) minmax(140px,1fr)"
+            class="block min-w-[calc(var(--mosaik-layout-space)*65)]"
+          >
+            <mosaik-table-header>
+              <mosaik-table-header-row>
+                <mosaik-table-header-cell [text]="presenter.loc.token" />
+                <mosaik-table-header-cell [text]="presenter.contextLabel()" />
+                <mosaik-table-header-cell [text]="presenter.compareLabel()" />
+              </mosaik-table-header-row>
+            </mosaik-table-header>
+            <mosaik-table-body>
+              @for (row of presenter.comparisonRows(); track row.token.path) {
+                <mosaik-table-body-row>
+                  <mosaik-table-body-cell [text]="row.token.path" />
+                  <mosaik-table-body-cell
+                    ><ng-container
+                      [ngTemplateOutlet]="comparedValue"
+                      [ngTemplateOutletContext]="{ $implicit: row.current }"
+                  /></mosaik-table-body-cell>
+                  <mosaik-table-body-cell
+                    ><ng-container
+                      [ngTemplateOutlet]="comparedValue"
+                      [ngTemplateOutletContext]="{ $implicit: row.other }"
+                  /></mosaik-table-body-cell>
+                </mosaik-table-body-row>
+              }
+            </mosaik-table-body>
+          </mosaik-table>
+        </div>
+        <p class="[font:var(--mosaik-typography-caption)]">
+          {{ presenter.loc.savedContextHint }}
+        </p>
+      </div>
+    </mosaik-card-content>
+    <mosaik-card-actions slot="actions">
+      <mosaik-button
+        size="small"
+        [label]="presenter.loc.editActiveContext"
+        icon="arrow-right"
+        appearance="outline"
+        (click)="presenter.navigateCommand.execute('tokens')"
+      />
+    </mosaik-card-actions>
+  </mosaik-card>
+} @else {
+  <mosaik-message [header]="presenter.loc.oneContext" variant="neutral" />
+}

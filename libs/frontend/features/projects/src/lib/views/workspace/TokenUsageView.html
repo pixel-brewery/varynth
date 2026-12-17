@@ -1,0 +1,31 @@
+<h3 class="[font:var(--mosaik-typography-subtitle2)]">
+  {{ presenter.loc.connectedComponents }}
+</h3>
+@for (component of presenter.components(); track component.id) {
+  <div class="flex items-center gap-1 py-1">
+    <mosaik-icon icon="choose-columns" /><span class="flex-1">{{ component.name }}</span
+    ><mosaik-button
+      size="small"
+      icon="arrow-right"
+      [label]="presenter.loc.open"
+      appearance="plain"
+      [attr.aria-label]="`${presenter.loc.open} ${component.name}`"
+      (click)="presenter.openComponentCommand.execute(component.id)"
+    />
+  </div>
+} @empty {
+  <p class="[font:var(--mosaik-typography-caption)]">
+    {{ presenter.loc.noBoundComponents }}
+  </p>
+}
+<h3 class="mt-2 [font:var(--mosaik-typography-subtitle2)]">
+  {{ presenter.loc.referencedBy }}
+</h3>
+@for (dependent of presenter.referencedBy(); track dependent.id) {
+  <mosaik-button
+    [label]="dependent.path"
+    appearance="plain"
+    size="small"
+    (click)="presenter.selectCommand.execute(dependent.id)"
+  />
+}
