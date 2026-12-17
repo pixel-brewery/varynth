@@ -1,0 +1,184 @@
+name: Repository Quality
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      expected_head_sha:
+        description: Exact source for explicit diagnostics or a verified main continuation
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: quality-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 24.20.0
+  YARN_VERSION: 4.10.3
+
+jobs:
+  changes:
+    name: Classify changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      documentation_only: ${{ steps.scope.outputs.documentation_only }}
+      documentation_changed: ${{ steps.scope.outputs.documentation_changed }}
+    steps:
+      - name: Require the requested dependency revision
+        if: github.event_name == 'workflow_dispatch' && inputs.expected_head_sha != ''
+        env:
+          EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+        run: test "$GITHUB_SHA" = "$EXPECTED_HEAD_SHA"
+      - name: Checkout the complete event history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Classify the event diff
+        id: scope
+        run: node tools/ci/ClassifyCiChanges.mjs
+
+  documentation:
+    name: Documentation links and structure
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        if: needs.changes.outputs.documentation_changed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        if: needs.changes.outputs.documentation_changed == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Validate product and architecture documentation
+        if: needs.changes.outputs.documentation_changed == 'true'
+        run: node tools/docs/check-docs.mjs
+
+  quality:
+    name: Agents, Format, Lint, Typecheck, Test and Build (${{ matrix.os }})
+    needs: changes
+    # Keep every required OS context, with lightweight Linux stubs for prose-only changes.
+    runs-on: ${{ needs.changes.outputs.documentation_only == 'true' && 'ubuntu-latest' || matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Documentation-only change
+        if: needs.changes.outputs.documentation_only == 'true'
+        run: echo 'Documentation-only change; dependency installation and source verification are skipped.'
+
+      - name: Checkout
+        if: needs.changes.outputs.documentation_only != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        if: needs.changes.outputs.documentation_only != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Enable Yarn
+        if: needs.changes.outputs.documentation_only != 'true'
+        run: corepack enable && corepack prepare "yarn@$YARN_VERSION" --activate
+
+      - name: Install dependencies
+        if: needs.changes.outputs.documentation_only != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+
+      - name: Verify sources
+        if: needs.changes.outputs.documentation_only != 'true'
+        run: yarn verify:source
+
+      - name: Build
+        if: needs.changes.outputs.documentation_only != 'true'
+        run: yarn build
+
+  package:
+    name: Package smoke test
+    needs: changes
+    if: needs.changes.outputs.documentation_only != 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Enable Yarn
+        run: corepack enable && corepack prepare "yarn@$YARN_VERSION" --activate
+
+      - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+
+      - name: Package and start the packaged runtime
+        run: yarn package:smoke
+
+  quality-gate:
+    name: Quality Gate
+    if: ${{ always() }}
+    needs: [changes, documentation, quality, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require the verification path selected by the successful classification
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
+          DOCUMENTATION_ONLY: ${{ needs.changes.outputs.documentation_only }}
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          PACKAGE_RESULT: ${{ needs.package.result }}
+        run: |
+          set -euo pipefail
+          test "$CHANGES_RESULT" = success
+          test "$DOCUMENTATION_RESULT" = success
+          test "$QUALITY_RESULT" = success
+          case "$DOCUMENTATION_ONLY" in
+            true) expected=skipped ;;
+            false) expected=success ;;
+            *) echo 'Missing or invalid change classification.' >&2; exit 1 ;;
+          esac
+          test "$PACKAGE_RESULT" = "$expected"

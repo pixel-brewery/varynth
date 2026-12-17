@@ -175,7 +175,9 @@ Run the full local quality gate with `yarn verify`. It checks the pinned agent
 skills, documentation, formatting, translations, UI sources, generated design
 documents, lint rules, Prisma schema and generated API contracts. It then runs
 type checks and tests, builds the applications, and exercises the local desktop
-package with isolated data.
+package with isolated data. `yarn verify:source` runs everything except the package
+step. Changes reach `main` through pull requests once the `Repository Quality`
+checks pass; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```sh
 yarn format:check
@@ -212,6 +214,7 @@ pinned Pixel Brewery foundations: Architect, Designer and Technical Writer.
 - [Agreed plan](docs/plans/implementation.md): product scope and delivery boundaries.
 - [Design foundations](docs/design/design-system.md) and [screen ledger](docs/design/screens.md): Mosaik baseline and original 16-screen design reference.
 - [Varynth’s own design-system project](DESIGN-SYSTEM.md): saved tokens, components and source references, with instructions for restoring the project in Varynth.
+- [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md): pull requests, CI, dependency updates and private vulnerability reports.
 - [Project website](https://pixel-brewery.github.io/varynth/): public overview, built from `site/` by the Pages workflow.
 - [Branding assets](.github/assets/README.md): application icon, README banner and project card with generation prompts.
 

@@ -2,12 +2,18 @@ name: Publish GitHub Pages
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
     paths:
       - .github/workflows/publish-pages.yml
       - 'site/**'
       - apps/desktop/assets/icons/varynth.png
   workflow_dispatch:
+    inputs:
+      expected_head_sha:
+        description: Exact dependency merge source
+        required: false
+        default: ''
+        type: string
 
 permissions: {}
 
@@ -19,7 +25,7 @@ jobs:
   publish:
     if: >-
       ${{ github.repository == 'pixel-brewery/varynth' && !github.event.repository.private &&
-          github.ref == 'refs/heads/dev' }}
+          github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -30,6 +36,10 @@ jobs:
       pages: write
       id-token: write
     steps:
+      - name: Require the requested merge source
+        env:
+          EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+        run: test -z "$EXPECTED_HEAD_SHA" || test "$EXPECTED_HEAD_SHA" = "$GITHUB_SHA"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose a capability or a change in behavior
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Varynth is local-first: it runs without a product account, never executes imported code and keeps AI assistance and plugins behind explicit user actions. Cloud collaboration and a public plugin store are later milestones — see the [agreed plan](https://github.com/pixel-brewery/varynth/blob/main/docs/plans/implementation.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do with your design system today, and where does Varynth get in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the behavior you want, from the user's point of view.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Projects, import and export
+        - Tokens and theme contexts
+        - Components, assets and documents
+        - Revisions and repository folder
+        - Plugins
+        - Assistance and connections
+        - Workspace, appearance and runtime
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Workarounds you use today or other approaches you weighed.

@@ -146,6 +146,11 @@ domain events or automatic mail.
 command names for formatting, lint, locale analysis, locale lint, translation
 references, UI source checks, type checks, tests, builds and local packaging.
 
+`yarn verify` is `yarn verify:source` followed by `yarn package:smoke`. CI runs
+`verify:source` and `build` on Linux, macOS and Windows and the package smoke test
+on macOS; [CONTRIBUTING.md](../../../CONTRIBUTING.md#pull-requests-and-dependency-updates)
+lists the required checks and the documentation-only path.
+
 - `format:check` applies the repository Prettier rules to authored files. Pinned
   vendor files, generated artifacts and local project projections retain their
   owning tool's representation. `format` explicitly rewrites authored files.
