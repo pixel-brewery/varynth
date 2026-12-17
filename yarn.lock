@@ -2018,10 +2018,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electric-sql/pglite@npm:0.5.15":
-  version: 0.5.15
-  resolution: "@electric-sql/pglite@npm:0.5.15"
-  checksum: 10c0/03ba69e3e2e9ca48eb13504978a47e67fe2423c28b0f945b289f12cb79c4947446d94a5b2aa09729858d2f7d6c3fe002b52c1ab88a82bfc50b9d85a09cb79f7f
+"@electric-sql/pglite@npm:0.6.3":
+  version: 0.6.3
+  resolution: "@electric-sql/pglite@npm:0.6.3"
+  checksum: 10c0/e2f0f3d6eb04793d569008baa2704dc9098370aee9aaf53152c8de4e2407dec8b5693a9629e89104195984a6d13fb52191f701fc1a6e2f44dd41535763b6a1bc
   languageName: node
   linkType: hard
 
@@ -7619,7 +7619,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@varynth/backend-database@workspace:libs/backend/database"
   dependencies:
-    "@electric-sql/pglite": "npm:0.5.15"
+    "@electric-sql/pglite": "npm:0.6.3"
     "@nestjs/common": "npm:12.6.3"
     "@pixel-brewery/archipel-platform-configuration": "npm:0.1.31"
     "@pixel-brewery/archipel-platform-database": "npm:0.1.31"
@@ -7769,7 +7769,7 @@ __metadata:
     "@angular/forms": "npm:22.3.3"
     "@angular/platform-browser": "npm:22.3.3"
     "@angular/router": "npm:22.3.3"
-    "@electric-sql/pglite": "npm:0.5.15"
+    "@electric-sql/pglite": "npm:0.6.3"
     "@electron-forge/maker-deb": "npm:8.0.1"
     "@electron-forge/maker-dmg": "npm:8.0.1"
     "@electron-forge/maker-squirrel": "npm:8.0.1"
