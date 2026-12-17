@@ -154,7 +154,10 @@ jobs:
         run: yarn install --immutable
 
       - name: Package and start the packaged runtime
-        run: yarn package:smoke
+        run: |
+          # macOS runners default to 256 open files; electron-packager copies node_modules in parallel.
+          ulimit -n 10240
+          yarn package:smoke
 
       - name: Create and verify macOS installer
         run: |
