@@ -10,3 +10,11 @@ export { PaneSizeDirective } from './layout/PaneSizeDirective';
 export { ValueTextPipe } from './pipes/ValueTextPipe';
 export { ColorCssPipe } from './pipes/ColorCssPipe';
 export { HostInfo } from './browser/HostInfo';
+export { DesktopUpdates } from './desktop/DesktopUpdates';
+export type { DesktopUpdateNotice } from './desktop/DesktopUpdates';
+export type {
+  DesktopUpdateChannel,
+  DesktopUpdateDisabledReason,
+  DesktopUpdateFailure,
+  DesktopUpdateState,
+} from './desktop/DesktopUpdateState';

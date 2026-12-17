@@ -30,6 +30,12 @@
       "dependsOn": ["build", "varynth-api:build", "varynth-portal:build"],
       "outputs": ["{workspaceRoot}/.codex-work/native/out"],
       "options": { "command": "node apps/desktop/tools/package.mjs" }
+    },
+    "package:installer": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["package:unpacked"],
+      "outputs": ["{workspaceRoot}/.codex-work/native/installer"],
+      "options": { "command": "node apps/desktop/tools/installer.mjs" }
     }
   }
 }

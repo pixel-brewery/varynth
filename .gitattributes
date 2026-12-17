@@ -1,4 +1,5 @@
-* text=auto
+# Keep formatted source and pinned skill bytes identical on every checkout platform.
+* text=auto eol=lf
 # Bundled JavaScript contains significant whitespace inside regex literals.
 prototype/assets/** -diff
 prototype/Varynth.html -diff

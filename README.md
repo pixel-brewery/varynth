@@ -157,8 +157,13 @@ the known Mosaik dialog-label limitation and the precise acceptance scope.
 Importer, exporter and checker plugin roles have source and fixture coverage;
 the accepted browser execution uses the transform role.
 
-Windows/Linux acceptance, signed/notarized installers and public distribution
-remain outside the completed local milestone. Cloud accounts, collaboration and
+The release pipeline publishes ARM64 installers for macOS (ad-hoc sealed, not
+notarized DMG), Windows (unsigned Squirrel EXE) and Linux (unsigned DEB) on
+[GitHub Releases](https://github.com/pixel-brewery/varynth/releases) and the
+[project website](https://pixel-brewery.github.io/varynth/). No release has been
+published yet; see [desktop releases](docs/architecture/desktop/releases.md).
+Native installation on Windows/Linux and certificate-signed or notarized
+installers remain outside the completed local milestone. Cloud accounts, collaboration and
 a public plugin store are unavailable.
 
 ## Architecture and development
@@ -175,7 +180,9 @@ Run the full local quality gate with `yarn verify`. It checks the pinned agent
 skills, documentation, formatting, translations, UI sources, generated design
 documents, lint rules, Prisma schema and generated API contracts. It then runs
 type checks and tests, builds the applications, and exercises the local desktop
-package with isolated data.
+package with isolated data. `yarn verify:source` runs everything except the package
+step. Changes reach `main` through pull requests once the `Repository Quality`
+checks pass; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```sh
 yarn format:check
@@ -194,8 +201,9 @@ generates the feature clients with Quivra. Use Node.js 26 or later for this tool
 `yarn api:check` captures the current API and compares the tracked contracts and
 clients without replacing them. Database migrations live under `apps/database`.
 
-`yarn package` builds an unsigned host artifact under ignored
-`.codex-work/native`. `yarn package:smoke` also runs the packaged runtime probe.
+`yarn package` builds an ad-hoc sealed (not certificate-signed) host artifact under
+ignored `.codex-work/native`. `yarn package:smoke` also runs the packaged runtime
+probe, and `yarn make` wraps the ARM64 host artifact in its installer.
 The Figma build produces a manifest template until supplied with a real plugin
 ID; its [technical contract](docs/architecture/figma-transfer/README.md) describes
 the development workflow.
@@ -212,6 +220,7 @@ pinned Pixel Brewery foundations: Architect, Designer and Technical Writer.
 - [Agreed plan](docs/plans/implementation.md): product scope and delivery boundaries.
 - [Design foundations](docs/design/design-system.md) and [screen ledger](docs/design/screens.md): Mosaik baseline and original 16-screen design reference.
 - [Varynth’s own design-system project](DESIGN-SYSTEM.md): saved tokens, components and source references, with instructions for restoring the project in Varynth.
+- [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md): pull requests, CI, dependency updates and private vulnerability reports.
 - [Project website](https://pixel-brewery.github.io/varynth/): public overview, built from `site/` by the Pages workflow.
 - [Branding assets](.github/assets/README.md): application icon, README banner and project card with generation prompts.
 

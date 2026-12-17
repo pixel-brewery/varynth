@@ -1,0 +1,101 @@
+name: Select Stable Desktop Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Numeric Varynth version already published by the continuous release workflow
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-stable-selection
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Point Stable at exact published bytes
+    if: github.repository_id == '1446474038' && github.repository == 'pixel-brewery/varynth' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: stable
+    concurrency:
+      group: desktop-update-publication
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pages: read
+    env:
+      VARYNTH_RELEASE_VERSION: ${{ inputs.version }}
+      VARYNTH_UPDATE_INPUT: .codex-work/release/update-input
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.20.0
+          package-manager-cache: false
+
+      - name: Resolve the update origin and validate the requested version
+        id: origin
+        env:
+          CONFIGURED_BASE_URL: ${{ vars.VARYNTH_UPDATE_BASE_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$VARYNTH_RELEASE_VERSION" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          gh api repositories/1446474038 --jq 'select(.id == 1446474038 and .full_name == "pixel-brewery/varynth" and .private == false and .default_branch == "main") | .full_name' | grep -Fx "$GITHUB_REPOSITORY"
+          base_url="${CONFIGURED_BASE_URL:-https://pixel-brewery.github.io/varynth}"
+          while [[ "$base_url" == */ ]]; do base_url="${base_url%/}"; done
+          gh api "repos/${GITHUB_REPOSITORY}/pages" > "$RUNNER_TEMP/release-pages.json"
+          UPDATE_BASE_URL="$base_url" node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const pages = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/release-pages.json`, 'utf8'));
+          const baseUrl = process.env.UPDATE_BASE_URL;
+          const parsed = new URL(baseUrl);
+          if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash || pages.build_type !== 'workflow' || pages.html_url?.replace(/\/+$/u, '') !== baseUrl) {
+            throw new Error('The configured HTTPS update origin must match GitHub Pages deployed by Actions.');
+          }
+          NODE
+          echo "update-base-url=${base_url}" >> "$GITHUB_OUTPUT"
+
+      # Nothing is rebuilt or re-signed. The published bytes are downloaded and
+      # matched against the checksums their original release recorded.
+      - name: Download and verify the published release
+        env:
+          VARYNTH_UPDATE_BASE_URL: ${{ steps.origin.outputs.update-base-url }}
+        run: node tools/release/FetchPublishedRelease.mjs
+
+      - name: Verify the release assets on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VARYNTH_UPDATE_BASE_URL: ${{ steps.origin.outputs.update-base-url }}
+        run: |
+          set -euo pipefail
+          mkdir -p .codex-work/release
+          curl --fail --silent --show-error --location --proto '=https' "${VARYNTH_UPDATE_BASE_URL}/releases/${VARYNTH_RELEASE_VERSION}/manifest.json" > .codex-work/release/promoted-manifest.json
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/v${VARYNTH_RELEASE_VERSION}" > .codex-work/release/promoted-release.json
+          node tools/release/VerifyPublishedReleaseAssets.mjs .codex-work/release/promoted-manifest.json .codex-work/release/promoted-release.json
+
+      # Latest is the durable Stable selection. Canary is derived independently
+      # from the highest complete public version when the site is rebuilt.
+      - name: Select the verified release for Stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "v${VARYNTH_RELEASE_VERSION}" --repo "$GITHUB_REPOSITORY" --latest=true
+
+  update-site:
+    name: Refresh public downloads and update feeds
+    needs: promote
+    uses: ./.github/workflows/publish-pages.yml
+    with:
+      stable-version: ${{ inputs.version }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

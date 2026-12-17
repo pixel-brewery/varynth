@@ -13,6 +13,7 @@ import { TextBoxComponent } from '@pixel-brewery/mosaik-elements-angular/compone
 import { FormFieldDirective } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { provideViewPresenter, View } from '@pixel-brewery/presenter-angular';
 import { WorkspaceSettingsPresenter } from '../../presenters/info/WorkspaceSettingsPresenter';
+import { WorkspaceUpdatesView } from './WorkspaceUpdatesView';
 // #endregion
 
 @Component({
@@ -27,6 +28,7 @@ import { WorkspaceSettingsPresenter } from '../../presenters/info/WorkspaceSetti
     MessageComponent,
     TextBoxComponent,
     FormFieldDirective,
+    WorkspaceUpdatesView,
   ],
   providers: [provideViewPresenter(WorkspaceSettingsPresenter)],
   templateUrl: './WorkspaceSettingsView.html',

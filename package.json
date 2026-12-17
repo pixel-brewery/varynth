@@ -5,6 +5,17 @@
   "packageManager": "yarn@4.10.3",
   "type": "module",
   "description": "Local design-system management for browser and desktop.",
+  "author": "Pixel Brewery and Varynth contributors",
+  "homepage": "https://pixel-brewery.github.io/varynth/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pixel-brewery/varynth.git"
+  },
+  "nx": {
+    "name": "varynth",
+    "includedScripts": [],
+    "projectType": "application"
+  },
   "scripts": {
     "nx": "nx",
     "dev": "yarn start",
@@ -17,7 +28,8 @@
     "typecheck": "nx run-many -t typecheck --parallel=1",
     "test": "nx run-many --target=test --parallel=1",
     "build": "nx run-many -t build --parallel=1",
-    "verify": "yarn agents:check && yarn docs:check && yarn format:check && yarn intl:analyze && yarn intl:lint && yarn intl:references && yarn ui:check && yarn design:md-check && yarn lint && yarn database:validate && yarn api:check && yarn test:api-tooling && yarn typecheck && yarn test && yarn package:smoke",
+    "verify": "yarn verify:source && yarn package:smoke",
+    "verify:source": "yarn agents:check && yarn docs:check && yarn format:check && yarn intl:analyze && yarn intl:lint && yarn intl:references && yarn ui:check && yarn design:md-check && yarn lint && yarn database:validate && yarn api:check && yarn test:api-tooling && yarn test:ci-tooling && yarn test:release-tooling && yarn typecheck && yarn test",
     "agents:check": "python3 tools/workspace/check-skills.py",
     "verify:skills": "yarn agents:check",
     "docs:check": "node tools/docs/check-docs.mjs",
@@ -27,6 +39,7 @@
     "gen:api": "yarn api:generate",
     "api:check": "yarn database:generate && node tools/contracts/capture.mjs --check",
     "test:api-tooling": "node --test tools/contracts/checkApiArtifacts.spec.mjs",
+    "test:ci-tooling": "node --test tools/ci/ClassifyCiChanges.spec.mjs",
     "intl:analyze": "node --test tools/i18n/check-localization.spec.mjs && node tools/i18n/check-localization.mjs analyze",
     "intl:lint": "node tools/i18n/check-localization.mjs lint",
     "intl:references": "node tools/i18n/check-localization.mjs references",
@@ -43,7 +56,17 @@
     "install:authenticated": "node tools/workspace/with-registry.mjs yarn install",
     "notices:generate": "node tools/workspace/notices.mjs",
     "icons:generate": "node tools/workspace/generate-app-icons.mjs",
-    "instruction:check": "yarn lint"
+    "instruction:check": "yarn lint",
+    "package:installer": "node apps/desktop/tools/installer.mjs",
+    "make": "yarn package && yarn package:installer",
+    "release": "yarn run release:patch",
+    "release:major": "gh workflow run release.yml --ref main -f specifier=major",
+    "release:minor": "gh workflow run release.yml --ref main -f specifier=minor",
+    "release:patch": "gh workflow run release.yml --ref main -f specifier=patch",
+    "release:dry-run": "yarn run release:nx --specifier=patch --dry-run",
+    "release:nx": "nx release --skip-publish",
+    "release:prepare": "node tools/release/PrepareUpdatePublication.mjs",
+    "test:release-tooling": "node --test \"tools/release/*.spec.mjs\" \"apps/desktop/tools/*.spec.mjs\""
   },
   "dependencies": {
     "@angular/cdk": "22.2.4",
@@ -115,6 +138,9 @@
     "@angular/build": "22.2.3",
     "@angular/cli": "22.2.3",
     "@angular/compiler-cli": "22.2.3",
+    "@electron-forge/maker-deb": "8.0.1",
+    "@electron-forge/maker-dmg": "8.0.1",
+    "@electron-forge/maker-squirrel": "8.0.1",
     "@electron/packager": "20.3.0",
     "@eslint/js": "10.0.1",
     "@figma/plugin-typings": "1.142.0",
@@ -160,7 +186,8 @@
     "vite": "8.3.5",
     "vite-tsconfig-paths": "6.1.1",
     "vitest": "5.0.5",
-    "xml2js": "0.6.2"
+    "xml2js": "0.6.2",
+    "yaml": "2.9.1"
   },
   "license": "MIT",
   "engines": {

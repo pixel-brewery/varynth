@@ -5,6 +5,33 @@ const manifest = JSON.parse(await readFile('package.json', 'utf8'));
 const iconFiles = ['varynth.svg', 'varynth.png', 'varynth.icns', 'varynth.ico'];
 for (const file of iconFiles) await stat(`apps/desktop/assets/icons/${file}`);
 
+// Packaged builds check only this compiled update origin; an invalid override fails the build.
+const defaultUpdateBaseUrl = 'https://pixel-brewery.github.io/varynth';
+function updateBaseUrl(value) {
+  if (value === undefined || value === '') return defaultUpdateBaseUrl;
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    url = undefined;
+  }
+  if (
+    !url ||
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    value.includes('?') ||
+    value.includes('#')
+  )
+    throw new Error(
+      'VARYNTH_UPDATE_BASE_URL must be an HTTPS URL without credentials, query or fragment.',
+    );
+  return `${url.origin}${url.pathname.replace(/\/+$/, '')}`;
+}
+const updateOrigin = updateBaseUrl(process.env.VARYNTH_UPDATE_BASE_URL);
+
 const mainBundle = await build({
   entryPoints: ['apps/desktop/src/main/main.ts'],
   outfile: 'dist/apps/desktop/main.mjs',
@@ -14,6 +41,7 @@ const mainBundle = await build({
   target: 'node24',
   packages: 'external',
   tsconfig: 'apps/desktop/tsconfig.app.json',
+  define: { __VARYNTH_UPDATE_BASE_URL__: JSON.stringify(updateOrigin) },
   metafile: true,
   sourcemap: true,
   logLevel: 'warning',

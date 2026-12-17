@@ -1,5 +1,14 @@
 // #region Imports
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  nativeImage,
+  powerMonitor,
+  session,
+  shell,
+} from 'electron';
 import { lstatSync, mkdirSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,72 +23,95 @@ import { desktopText } from './loc.js';
 import { allowedNativeAuthUrl, isCurrentNativeAuthLink } from './NativeAuthLink.js';
 import { LocalSessionRecovery } from './LocalSessionRecovery.js';
 import { ProjectFolderPicker } from './ProjectFolderPicker.js';
+import { updateIpc } from '../contracts/UpdateContract.js';
+import { DesktopUpdateHost } from './updates/DesktopUpdateHost.js';
+import { InstallerUpdateFeed, parseUpdateOrigin } from './updates/InstallerUpdateFeed.js';
+import { initialCheckDelay, UpdateCoordinator } from './updates/UpdateCoordinator.js';
+import { UpdateSettingsStore } from './updates/UpdateSettingsStore.js';
+import {
+  handleSquirrelStartup,
+  isSquirrelFirstRun,
+  squirrelFirstRunCheckDelay,
+} from './squirrel/SquirrelStartup.js';
 // #endregion
 
-app.setName('Varynth');
-const dataOverride = process.env['VARYNTH_DATA_DIR'];
-if (dataOverride !== undefined && !isAbsolute(dataOverride))
-  throw new Error('VARYNTH_DATA_DIR must be absolute.');
-if (dataOverride) {
-  mkdirSync(dataOverride, { recursive: true, mode: 0o700 });
-  const metadata = lstatSync(dataOverride);
-  if (
-    !metadata.isDirectory() ||
-    metadata.isSymbolicLink() ||
-    (process.platform !== 'win32' &&
-      ((metadata.mode & 0o077) !== 0 || metadata.uid !== process.getuid?.()))
-  )
-    throw new Error('The data directory must be private and host-owned.');
-}
-const profile = dataOverride
-  ? join(dataOverride, 'desktop')
-  : join(app.getPath('appData'), 'Varynth Desktop');
-mkdirSync(profile, { recursive: true, mode: 0o700 });
-app.setPath('userData', profile);
-app.setPath('sessionData', profile);
+/** Validated at build time; packaged builds read only this compiled update origin. */
+declare const __VARYNTH_UPDATE_BASE_URL__: string;
 
 let window: BrowserWindow | undefined;
 let backend: BackendProcess | undefined;
 let quitting = false;
 let quitComplete = false;
 let logoutSession: (() => Promise<void>) | undefined;
-process.once('SIGINT', () => app.quit());
-process.once('SIGTERM', () => app.quit());
+let updates: UpdateCoordinator | undefined;
 
-if (!app.requestSingleInstanceLock()) {
-  app.quit();
-} else {
-  app.on('second-instance', () => {
-    window?.show();
-    window?.focus();
-  });
-  app.on('window-all-closed', () => app.quit());
-  app.on('before-quit', (event) => {
-    if (quitComplete) return;
-    event.preventDefault();
-    if (quitting) return;
-    quitting = true;
-    void (async () => {
-      try {
-        await logoutSession?.().catch(() => undefined);
-        await backend?.stop();
-      } catch {
-        dialog.showErrorBox(desktopText.title, desktopText.shutdownFailed);
-      } finally {
+// A Windows installer lifecycle hook only maintains shortcuts; it starts no profile, lock,
+// window or runtime.
+if (!handleSquirrelStartup({ quit: () => app.quit() })) launch();
+
+function launch(): void {
+  app.setName('Varynth');
+  // Squirrel's Start menu shortcut uses com.squirrel.<maker name>.<executable>; taskbar grouping must match it.
+  if (process.platform === 'win32') app.setAppUserModelId('com.squirrel.varynth.Varynth');
+  const dataOverride = process.env['VARYNTH_DATA_DIR'];
+  if (dataOverride !== undefined && !isAbsolute(dataOverride))
+    throw new Error('VARYNTH_DATA_DIR must be absolute.');
+  if (dataOverride) {
+    mkdirSync(dataOverride, { recursive: true, mode: 0o700 });
+    const metadata = lstatSync(dataOverride);
+    if (
+      !metadata.isDirectory() ||
+      metadata.isSymbolicLink() ||
+      (process.platform !== 'win32' &&
+        ((metadata.mode & 0o077) !== 0 || metadata.uid !== process.getuid?.()))
+    )
+      throw new Error('The data directory must be private and host-owned.');
+  }
+  const profile = dataOverride
+    ? join(dataOverride, 'desktop')
+    : join(app.getPath('appData'), 'Varynth Desktop');
+  mkdirSync(profile, { recursive: true, mode: 0o700 });
+  app.setPath('userData', profile);
+  app.setPath('sessionData', profile);
+  process.once('SIGINT', () => app.quit());
+  process.once('SIGTERM', () => app.quit());
+
+  if (!app.requestSingleInstanceLock()) {
+    app.quit();
+  } else {
+    app.on('second-instance', () => {
+      window?.show();
+      window?.focus();
+    });
+    app.on('window-all-closed', () => app.quit());
+    app.on('before-quit', (event) => {
+      if (quitComplete) return;
+      event.preventDefault();
+      if (quitting) return;
+      quitting = true;
+      updates?.dispose();
+      void (async () => {
+        try {
+          await logoutSession?.().catch(() => undefined);
+          await backend?.stop();
+        } catch {
+          dialog.showErrorBox(desktopText.title, desktopText.shutdownFailed);
+        } finally {
+          quitComplete = true;
+          app.quit();
+        }
+      })();
+    });
+    void app
+      .whenReady()
+      .then(start)
+      .catch(async () => {
+        if (!quitting) dialog.showErrorBox(desktopText.title, desktopText.startupFailed);
+        await backend?.stop().catch(() => undefined);
         quitComplete = true;
         app.quit();
-      }
-    })();
-  });
-  void app
-    .whenReady()
-    .then(start)
-    .catch(async () => {
-      if (!quitting) dialog.showErrorBox(desktopText.title, desktopText.startupFailed);
-      await backend?.stop().catch(() => undefined);
-      quitComplete = true;
-      app.quit();
-    });
+      });
+  }
 }
 
 async function start(): Promise<void> {
@@ -155,6 +187,16 @@ async function start(): Promise<void> {
   });
   const contents = window.webContents;
   const windowId = contents.id;
+  const updateHost = createUpdateHost(window, async () => {
+    quitting = true;
+    try {
+      await logoutSession?.().catch(() => undefined);
+      await backend?.stop();
+      return true;
+    } catch {
+      return false;
+    }
+  });
   const recovery = new LocalSessionRecovery({
     origin: () => launch.origin,
     active: () => !quitting && !contents.isDestroyed(),
@@ -211,6 +253,30 @@ async function start(): Promise<void> {
     )
       return { cancelled: false, errorCode: 'FOLDER_UNAVAILABLE' };
     return folders.choose(candidate);
+  });
+  const trustedSender = (event: Electron.IpcMainInvokeEvent): boolean =>
+    event.sender === contents &&
+    event.senderFrame === contents.mainFrame &&
+    isRuntimeUrl(contents.getURL(), launch.origin) &&
+    !updateHost.installing;
+  const untrusted = (): never => {
+    throw new Error('UPDATE_UNAVAILABLE');
+  };
+  ipcMain.handle(updateIpc.get, (event) => (trustedSender(event) ? updateHost.get() : untrusted()));
+  ipcMain.handle(updateIpc.check, (event) =>
+    trustedSender(event) ? updateHost.check() : untrusted(),
+  );
+  ipcMain.handle(updateIpc.download, (event) =>
+    trustedSender(event) ? updateHost.download() : untrusted(),
+  );
+  ipcMain.handle(updateIpc.setChannel, (event, candidate: unknown) =>
+    trustedSender(event) ? updateHost.setChannel(candidate) : untrusted(),
+  );
+  ipcMain.handle(updateIpc.install, (event) =>
+    trustedSender(event) ? updateHost.install() : untrusted(),
+  );
+  const unsubscribeUpdates = updates!.subscribe((state) => {
+    if (!contents.isDestroyed()) contents.send(updateIpc.state, state);
   });
   ipcMain.on('varynth:external-link', (event, candidate: unknown) => {
     if (
@@ -279,6 +345,15 @@ async function start(): Promise<void> {
     localSession.webRequest.onHeadersReceived(null);
     ipcMain.removeAllListeners('varynth:external-link');
     ipcMain.removeHandler('varynth:choose-project-folder');
+    for (const channel of [
+      updateIpc.get,
+      updateIpc.check,
+      updateIpc.download,
+      updateIpc.setChannel,
+      updateIpc.install,
+    ])
+      ipcMain.removeHandler(channel);
+    unsubscribeUpdates();
     window = undefined;
   });
   try {
@@ -287,4 +362,61 @@ async function start(): Promise<void> {
     // A deliberately cancelled stale launch is completed by the already queued recovery.
     if (!recovery.pending) throw error;
   }
+  if (quitting) return;
+  updates!.start(isSquirrelFirstRun() ? squirrelFirstRunCheckDelay : initialCheckDelay);
+  powerMonitor.on('resume', () => updates?.wake());
+  powerMonitor.on('unlock-screen', () => updates?.wake());
+}
+
+function createUpdateHost(
+  owner: BrowserWindow,
+  stopRuntime: () => Promise<boolean>,
+): DesktopUpdateHost {
+  const settings = new UpdateSettingsStore(app.getPath('userData'));
+  const origin = parseUpdateOrigin(__VARYNTH_UPDATE_BASE_URL__);
+  const platform = process.platform;
+  updates = new UpdateCoordinator({
+    feed:
+      origin && (platform === 'darwin' || platform === 'win32')
+        ? new InstallerUpdateFeed({ origin, platform, openPath: (path) => shell.openPath(path) })
+        : undefined,
+    currentVersion: app.getVersion(),
+    channel: settings.readChannel(),
+    packaged: app.isPackaged,
+    platform,
+    architecture: process.arch,
+  });
+  return new DesktopUpdateHost({
+    coordinator: updates,
+    persistChannel: (channel) => settings.writeChannel(channel),
+    confirmInstall: async (targetVersion) => {
+      if (owner.isDestroyed()) return false;
+      const result = await dialog.showMessageBox(owner, {
+        type: 'question',
+        title: desktopText.updateTitle,
+        message: desktopText.updateMessage.replace('{version}', targetVersion),
+        detail:
+          platform === 'darwin'
+            ? `${desktopText.updateDetail}\n\n${desktopText.updateDetailMac}`
+            : desktopText.updateDetail,
+        buttons: [desktopText.updateInstall, desktopText.updateLater],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+      });
+      return result.response === 0 && !quitting;
+    },
+    stopRuntime,
+    quit: () => {
+      quitComplete = true;
+      app.quit();
+    },
+    reportFailure: (failure) =>
+      dialog.showErrorBox(
+        desktopText.title,
+        failure === 'runtime-stop'
+          ? desktopText.updateShutdownFailed
+          : desktopText.updateInstallerFailed,
+      ),
+  });
 }

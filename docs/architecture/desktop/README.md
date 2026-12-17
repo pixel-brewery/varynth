@@ -115,9 +115,10 @@ non-draggable, and pane splitters remain outside the drag regions. The
 layout. Native acceptance for this titlebar configuration is separate from the
 earlier GUI checks; their results do not establish its control or dragging behavior.
 
-A sandboxed preload exposes frozen, read-only `window.varynthHost` metadata:
-`{ kind: 'desktop', platform: <OS identifier>, version: <application version> }`.
-It exposes no callable native API. It observes trusted user clicks on the Mosaik
+A sandboxed preload exposes frozen `window.varynthHost` metadata:
+`{ kind: 'desktop', platform: <OS identifier>, version: <application version> }`,
+the bounded project-folder intent described below and the validated update intents
+of [desktop updates](updates.md). It exposes no general native API. It observes trusted user clicks on the Mosaik
 destination and explicitly marked native-login links, prevents page navigation and
 sends the typed destination privately to Main. Main checks the exact window and
 main-frame sender. Mosaik links allow only `https://beta.mosaik.breadstone.de`.
@@ -202,8 +203,11 @@ their package code is never imported to discover their location.
 `varynth-desktop:package:unpacked` builds the three applications and invokes pinned
 Electron Packager for the host platform and architecture. Staging, packager temporary
 files, Electron download cache, output and the final artifact manifest stay under
-`.codex-work/native`. Packaging is unsigned, without notarization, installers,
-publication or cross-platform claims. A successful packager result must contain
+`.codex-work/native`. On macOS the packager applies an ad-hoc bundle seal without
+Hardened Runtime; there is no certificate signature or notarization, and packaging
+alone creates no installer, publication or cross-platform claim.
+[Desktop releases](releases.md) define the ARM64 installers, the release workflow
+and the download site built from this artifact. A successful packager result must contain
 the desktop entries, backend, migration manifest, portal and both Prisma client
 distributions before it is recorded as an artifact.
 
@@ -290,6 +294,8 @@ evidence for that newer artifact. The report identifies the bytes it actually ra
 | Navigation, download and external destination policy | `apps/desktop/src/main/NavigationPolicy.ts`                   |
 | Trusted link click mediation                         | `apps/desktop/src/preload/main.ts`                            |
 | Build and package staging                            | `apps/desktop/tools/build.mjs` and `package.mjs`              |
+| Update checks, verified installer and installation   | `apps/desktop/src/main/updates`, see [updates](updates.md)    |
+| Installers and release publication                   | `apps/desktop/tools/installer.mjs`, [releases](releases.md)   |
 | Reproducible packaged-runtime probe                  | `apps/desktop/tools/verify-runtime.mjs`                       |
 | Shared application/runtime                           | `apps/backend/api`, `libs/backend/runtime`, `apps/web/portal` |
 

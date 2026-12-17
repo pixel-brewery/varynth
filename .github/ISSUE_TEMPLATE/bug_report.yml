@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in Varynth behaves incorrectly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here. Follow [SECURITY.md](https://github.com/pixel-brewery/varynth/blob/main/SECURITY.md) instead.
+
+        Remove API keys, private design-system content and file paths you do not want to be public from any log, export or screenshot you attach.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: Describe the incorrect behavior and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: The exact steps that produce the problem, starting from a known state. The Orbit example project is a good shared starting point.
+      placeholder: |
+        1. Create a project from the Orbit example
+        2. ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Source revision
+      description: Varynth has no published installers yet. Give the commit SHA you built from.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Operating system
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Where did it happen
+      options:
+        - Browser (yarn start)
+        - Desktop app (yarn start:desktop)
+        - Packaged desktop build (yarn package)
+        - Figma development plugin
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Best guess is fine.
+      options:
+        - Projects, import and export
+        - Tokens and theme contexts
+        - Components, assets and documents
+        - Revisions and repository folder
+        - Plugins
+        - Assistance and connections
+        - Workspace, appearance and runtime
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Optional. Attach the relevant excerpt rather than a full log.
+      render: text

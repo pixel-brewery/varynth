@@ -53,6 +53,10 @@ await writeFile(
       type: 'module',
       main: 'main.mjs',
       description: 'Local design-system management for browser and desktop.',
+      // Installer makers read publisher metadata from the packaged manifest.
+      author: manifest.author,
+      homepage: manifest.homepage,
+      license: manifest.license,
     },
     null,
     2,
@@ -96,6 +100,24 @@ const paths = await packager({
   name: 'Varynth',
   appBundleId: 'de.pixelbrewery.varynth',
   appVersion: manifest.version,
+  appCopyright: `Copyright © ${manifest.author}`,
+  win32metadata: {
+    CompanyName: 'Pixel Brewery',
+    FileDescription: 'Varynth',
+    ProductName: 'Varynth',
+  },
+  // Apple Silicon needs a complete bundle seal even without publisher trust. The
+  // ad-hoc identity has no Team ID, so Hardened Runtime library validation would
+  // reject the embedded Electron Framework; no certificate or notarization is used.
+  osxSign:
+    process.platform === 'darwin'
+      ? {
+          identity: '-',
+          identityValidation: false,
+          optionsForFile: () => ({ hardenedRuntime: false }),
+          continueOnError: false,
+        }
+      : undefined,
   electronVersion: manifest.dependencies.electron ?? manifest.devDependencies.electron,
   platform: process.platform,
   arch: process.arch,

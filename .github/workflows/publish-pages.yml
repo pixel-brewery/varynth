@@ -1,46 +1,133 @@
 name: Publish GitHub Pages
 
 on:
+  workflow_call:
+    inputs:
+      stable-version:
+        description: Explicit Stable selection already verified by the calling workflow
+        required: false
+        default: ''
+        type: string
+      advance-canary:
+        description: Require Canary to select the same newly published release
+        required: false
+        default: false
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      expected_head_sha:
+        description: Exact main commit requested by the Dependabot auto-merge workflow
+        required: false
+        default: ''
+        type: string
+      stable-version:
+        description: Expected Stable version; leave empty to keep GitHub Latest as it is
+        required: false
+        default: ''
+        type: string
   push:
-    branches: [dev]
+    branches: [main]
     paths:
       - .github/workflows/publish-pages.yml
       - 'site/**'
       - apps/desktop/assets/icons/varynth.png
-  workflow_dispatch:
+      - 'tools/release/**'
 
 permissions: {}
 
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
-
 jobs:
   publish:
-    if: >-
-      ${{ github.repository == 'pixel-brewery/varynth' && !github.event.repository.private &&
-          github.ref == 'refs/heads/dev' }}
+    name: Build, deploy and verify the website and downloads
+    if: github.repository_id == '1446474038' && github.repository == 'pixel-brewery/varynth' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: desktop-update-publication
+      cancel-in-progress: false
     permissions:
       contents: read
       pages: write
       id-token: write
     steps:
+      - name: Require the requested merge source
+        env:
+          EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+        run: test -z "$EXPECTED_HEAD_SHA" || test "$EXPECTED_HEAD_SHA" = "$GITHUB_SHA"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Stage the application icon
-        run: |
-          mkdir -p site/assets
-          cp apps/desktop/assets/icons/varynth.png site/assets/varynth-icon.png
 
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          path: site
+          node-version: 24.20.0
+          package-manager-cache: false
 
-      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Validate the public repository and update origin
+        id: origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIGURED_BASE_URL: ${{ vars.VARYNTH_UPDATE_BASE_URL }}
+        run: |
+          set -euo pipefail
+          gh api repositories/1446474038 --jq 'select(.id == 1446474038 and .full_name == "pixel-brewery/varynth" and .private == false and .default_branch == "main") | .full_name' | grep -Fx "$GITHUB_REPOSITORY"
+          gh api "repos/${GITHUB_REPOSITORY}/pages" > "$RUNNER_TEMP/pages-configuration.json"
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const pages = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/pages-configuration.json`, 'utf8'));
+          const baseUrl = (process.env.CONFIGURED_BASE_URL || 'https://pixel-brewery.github.io/varynth').replace(/\/+$/u, '');
+          const parsed = new URL(baseUrl);
+          if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash || pages.html_url?.replace(/\/+$/u, '') !== baseUrl) {
+            throw new Error('The update origin must match this public repository\'s configured HTTPS Pages URL.');
+          }
+          if (pages.build_type !== 'workflow') {
+            throw new Error('A repository administrator must select GitHub Actions as the Pages source before deployment.');
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `base-url=${baseUrl}\n`);
+          NODE
+
+      # GitHub Releases are the durable store. Every deployment rebuilds the
+      # landing page, version metadata and channel pointers from them.
+      - name: Reconstruct immutable version metadata from Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/release/CollectDownloadMetadata.mjs
+
+      - name: Build the website, download section and installer feeds
+        run: node tools/release/BuildDownloadSite.mjs
+
+      - name: Verify the requested channel selection
+        env:
+          EXPECTED_STABLE_VERSION: ${{ inputs.stable-version }}
+          ADVANCE_CANARY: ${{ inputs.advance-canary }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const catalog = JSON.parse(readFileSync('.codex-work/release/pages-source/catalog.json', 'utf8'));
+          const expected = process.env.EXPECTED_STABLE_VERSION;
+          if (expected && (!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/u.test(expected) || catalog.stable !== expected)) {
+            throw new Error('GitHub Latest must match the explicitly requested Stable version.');
+          }
+          if (process.env.ADVANCE_CANARY === 'true' && catalog.canary !== expected) {
+            throw new Error('A newly published release must also be the highest Canary version.');
+          }
+          NODE
+
+      - name: Upload the complete Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .codex-work/release/pages
+          retention-days: 7
+
+      - name: Deploy the complete site
         id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Verify every published page, feed and metadata file
+        env:
+          VARYNTH_UPDATE_BASE_URL: ${{ steps.origin.outputs.base-url }}
+        run: node tools/release/VerifyPagesDeployment.mjs

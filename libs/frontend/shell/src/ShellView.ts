@@ -24,6 +24,7 @@ import {
 import { PaneSizeDirective } from '@varynth/frontend-core';
 import { provideViewPresenter, View } from '@pixel-brewery/presenter-angular';
 import { ShellViewPresenter } from './ShellViewPresenter';
+import { UpdateActionView } from './views/updates/UpdateActionView';
 
 @Component({
   selector: 'varynth-shell',
@@ -46,6 +47,7 @@ import { ShellViewPresenter } from './ShellViewPresenter';
     BreadcrumbComponent,
     BreadcrumbItemComponent,
     PaneSizeDirective,
+    UpdateActionView,
   ],
   providers: [provideViewPresenter(ShellViewPresenter)],
   templateUrl: './ShellView.html',

@@ -199,6 +199,74 @@ pre:focus-visible {
   font-weight: 600;
 }
 
+/* Generated from published release metadata by tools/release/RenderDownloadPage.mjs. */
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.release-meta {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.download-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.download-card .hardware {
+  margin-block: 0.2rem 0.9rem;
+  font-size: 0.9375rem;
+}
+.download-card .button {
+  align-self: stretch;
+}
+.download-card .file-meta {
+  margin-block: 0.6rem 0.3rem;
+  font-size: 0.875rem;
+}
+.checksum {
+  max-width: 100%;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.checksum summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.checksum summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.checksum code {
+  display: block;
+  margin-top: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.installation-note {
+  max-width: 65ch;
+  margin-top: 1.4rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--hero-background);
+}
+.installation-note h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.installation-note p {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+}
+.installation-note :last-child {
+  margin-block-end: 0;
+}
+
 pre {
   max-width: 100%;
   overflow-x: auto;

@@ -15,4 +15,16 @@ export const desktopText = {
   selectProjectFolderHint:
     'Varynth speichert das Projekt im Unterordner „design-system“. Bestehende Repository-Dateien bleiben erhalten.',
   selectFolder: 'Ordner verwenden',
+  updateTitle: 'Varynth aktualisieren',
+  updateMessage: 'Varynth {version} jetzt installieren?',
+  updateDetail:
+    'Varynth beendet dazu den eigenen lokalen Dienst und öffnet das geprüfte Installationsprogramm. Nicht gespeicherte Eingaben in diesem Fenster gehen verloren; gespeicherte Projekte bleiben erhalten. Browser-Tabs, die diesen Dienst nutzen, verlieren die Verbindung.',
+  updateDetailMac:
+    'Ziehe Varynth anschließend aus dem geöffneten Laufwerk in den Ordner „Programme“ und starte die App erneut.',
+  updateInstall: 'Beenden und aktualisieren',
+  updateLater: 'Später',
+  updateShutdownFailed:
+    'Der eigene lokale Dienst konnte nicht sauber beendet werden. Das Update wurde nicht gestartet; vorhandene Daten und Sperren bleiben erhalten. Varynth wird beendet und bietet das Update beim nächsten Start erneut an.',
+  updateInstallerFailed:
+    'Das geprüfte Installationsprogramm konnte nicht geöffnet werden. Varynth wird beendet und bietet das Update beim nächsten Start erneut an.',
 } as const;

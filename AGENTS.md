@@ -6,7 +6,7 @@ Varynth manages design-system projects for web and desktop. Apply [.agents/skill
 
 Work only in this designated checkout. Reference checkouts are read-only. Scratch work and verification artifacts belong in ignored .codex-work. Preserve concurrent work; use disjoint file ownership and one Git owner.
 
-The owner authorized the public pixel-brewery/varynth repository and implementation in database → backend → frontend order. Work on dev, commit finished task-scoped steps and push to its upstream. Inspect actual remote rules; use the protected-branch workflow if required. Before creating a PR, run the local Ship-it review if available and resolve blocking findings. Do not deploy, publish packages, create releases, change visibility or rewrite protected history without specific instruction.
+The owner authorized the public pixel-brewery/varynth repository and implementation in database → backend → frontend order. `main` is protected: work on a task branch, commit finished task-scoped steps, push it and open a pull request; changes merge only after the required Repository Quality checks pass. Before creating a PR, run the local Ship-it review if available and resolve blocking findings. Do not deploy, publish packages, create releases, change visibility or rewrite protected history without specific instruction.
 
 At handoff synchronize with the branch's own upstream and report actual cleanliness, integration, tests and remaining blockers. Do not discard unrelated work to obtain a clean status.
 

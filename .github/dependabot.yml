@@ -1,0 +1,63 @@
+# Green Dependabot pull requests merge automatically: .github/workflows/dependabot-merge.yml
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    rebase-strategy: auto
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+      prefix-development: 'chore(deps-dev)'
+    groups:
+      angular-updates:
+        patterns: ['@angular/*', '@angular-devkit/*', '@schematics/*']
+      nx-updates:
+        patterns: ['@nx/*', 'nx']
+      nestjs-updates:
+        patterns: ['@nestjs/*']
+      prisma-updates:
+        patterns: ['@prisma/*', 'prisma', '@electric-sql/*']
+      electron-updates:
+        patterns: ['electron', '@electron/*']
+      linting-updates:
+        patterns:
+          [
+            'eslint*',
+            '@eslint/*',
+            'typescript-eslint',
+            '@typescript-eslint/*',
+            'prettier',
+            'globals',
+          ]
+      testing-updates:
+        patterns: ['vitest', '@vitest/*', 'unplugin-swc', '@swc/*']
+      pixel-brewery-mosaik:
+        patterns: ['@pixel-brewery/mosaik-*']
+      pixel-brewery-synapse:
+        patterns: ['@pixel-brewery/synapse-*']
+      pixel-brewery-ngpel:
+        patterns: ['@pixel-brewery/ngpel-*']
+      pixel-brewery-presenter:
+        patterns: ['@pixel-brewery/presenter-*']
+      pixel-brewery-archipel:
+        patterns: ['@pixel-brewery/archipel-*']
+      pixel-brewery-tooling:
+        patterns: ['@pixel-brewery/quivra', '@pixel-brewery/nx-tasks']
+      node-types:
+        patterns: ['@types/node']
+
+  - package-ecosystem: github-actions
+    directory: /
+    rebase-strategy: auto
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(ci)'
+    groups:
+      github-actions-updates:
+        patterns: ['*']

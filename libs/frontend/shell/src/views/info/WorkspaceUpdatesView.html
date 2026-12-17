@@ -1,0 +1,100 @@
+<mosaik-card appearance="outline" class="min-w-0">
+  <mosaik-card-header>
+    <h2 class="[font:var(--mosaik-typography-headline5)]">{{ presenter.loc.title }}</h2>
+    <mosaik-badge slot="suffix" [label]="presenter.loc.scope" />
+  </mosaik-card-header>
+  <mosaik-card-content>
+    <div class="flex min-w-0 flex-col gap-2">
+      <p class="[font:var(--mosaik-typography-body1)]">
+        {{ presenter.status() }}
+      </p>
+      <dl class="m-0 grid gap-1 [font:var(--mosaik-typography-body2)]">
+        <div class="grid grid-cols-2 gap-1">
+          <dt>{{ presenter.loc.installedVersion }}</dt>
+          <dd class="m-0">{{ presenter.state()?.currentVersion ?? '–' }}</dd>
+        </div>
+        <div class="grid grid-cols-2 gap-1">
+          <dt>{{ presenter.loc.lastChecked }}</dt>
+          <dd class="m-0">{{ presenter.lastChecked() }}</dd>
+        </div>
+      </dl>
+      <div class="flex min-w-0 flex-col items-start gap-1">
+        <p class="[font:var(--mosaik-typography-overline)]">{{ presenter.loc.channel }}</p>
+        <mosaik-segment
+          size="small"
+          [disabled]="!presenter.channelEditable()"
+          [attr.aria-label]="presenter.loc.channel"
+        >
+          <mosaik-segment-item
+            [label]="presenter.loc.stable"
+            [isChecked]="presenter.state()?.channel !== 'canary'"
+            (checked)="presenter.selectChannelCommand.execute('stable')"
+          />
+          <mosaik-segment-item
+            [label]="presenter.loc.canary"
+            [isChecked]="presenter.state()?.channel === 'canary'"
+            (checked)="presenter.selectChannelCommand.execute('canary')"
+          />
+        </mosaik-segment>
+        <p class="[font:var(--mosaik-typography-caption)]">{{ presenter.channelHint() }}</p>
+      </div>
+      <p class="[font:var(--mosaik-typography-caption)]">{{ presenter.loc.description }}</p>
+      @if (presenter.state()?.kind === 'ready') {
+        <p class="[font:var(--mosaik-typography-caption)]">{{ presenter.installHint }}</p>
+      }
+      @if (presenter.notice(); as notice) {
+        <mosaik-message
+          role="status"
+          [header]="notice.text"
+          [variant]="notice.variant"
+          [closeable]="true"
+          (closed)="presenter.dismissNoticeCommand.execute()"
+        />
+      }
+    </div>
+  </mosaik-card-content>
+  <mosaik-card-actions>
+    <div class="flex flex-wrap gap-1">
+      <mosaik-button
+        [label]="presenter.loc.check"
+        appearance="outline"
+        variant="neutral"
+        [isBusy]="presenter.checking()"
+        [disabled]="!presenter.checkCommand.canExecute()"
+        (click)="presenter.checkCommand.execute()"
+      />
+      @switch (presenter.state()?.kind) {
+        @case ('available') {
+          <mosaik-button
+            icon="download"
+            appearance="solid"
+            variant="primary"
+            [label]="presenter.downloadLabel()"
+            [disabled]="!presenter.downloadCommand.canExecute()"
+            (click)="presenter.downloadCommand.execute()"
+          />
+        }
+        @case ('downloading') {
+          <mosaik-button
+            icon="download"
+            appearance="solid"
+            variant="primary"
+            changeEffect="roll"
+            [label]="presenter.downloadingLabel()"
+            [progress]="presenter.downloadProgress()"
+          />
+        }
+        @case ('ready') {
+          <mosaik-button
+            icon="restore"
+            appearance="solid"
+            variant="primary"
+            [label]="presenter.loc.install"
+            [disabled]="!presenter.installCommand.canExecute()"
+            (click)="presenter.installCommand.execute()"
+          />
+        }
+      }
+    </div>
+  </mosaik-card-actions>
+</mosaik-card>
