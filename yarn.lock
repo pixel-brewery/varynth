@@ -2141,34 +2141,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electron/packager@npm:20.3.0":
-  version: 20.3.0
-  resolution: "@electron/packager@npm:20.3.0"
-  dependencies:
-    "@electron-internal/extract-zip": "npm:^1.0.1"
-    "@electron/asar": "npm:^4.0.1"
-    "@electron/get": "npm:^5.0.0"
-    "@electron/notarize": "npm:^3.1.0"
-    "@electron/osx-sign": "npm:^2.2.0"
-    "@electron/universal": "npm:^3.0.1"
-    "@electron/windows-sign": "npm:^2.0.2"
-    "@malept/cross-spawn-promise": "npm:^2.0.0"
-    debug: "npm:^4.4.1"
-    filenamify: "npm:^6.0.0"
-    galactus: "npm:^2.0.2"
-    graceful-fs: "npm:^4.2.11"
-    junk: "npm:^4.0.1"
-    plist: "npm:^3.1.0"
-    resedit: "npm:^2.0.3"
-    semver: "npm:^7.7.2"
-    yargs-parser: "npm:^22.0.0"
-  bin:
-    electron-packager: bin/electron-packager.mjs
-  checksum: 10c0/3c97b7b1da3f6fbc27c7d31d44a40f7bd4e8a12fa5956e370acd3416fe356c895a3df8c10df1a234334931dfeb1a811f0d705215abddaf5e22f11f4b8049fcf1
-  languageName: node
-  linkType: hard
-
-"@electron/packager@npm:^20.3.0":
+"@electron/packager@npm:20.3.1, @electron/packager@npm:^20.3.0":
   version: 20.3.1
   resolution: "@electron/packager@npm:20.3.1"
   dependencies:
@@ -7346,7 +7319,7 @@ __metadata:
     "@electron-forge/maker-deb": "npm:8.0.1"
     "@electron-forge/maker-dmg": "npm:8.0.1"
     "@electron-forge/maker-squirrel": "npm:8.0.1"
-    "@electron/packager": "npm:20.3.0"
+    "@electron/packager": "npm:20.3.1"
     "@eslint/js": "npm:10.0.1"
     "@figma/plugin-typings": "npm:1.142.0"
     "@floating-ui/dom": "npm:1.8.0"
@@ -7406,7 +7379,7 @@ __metadata:
     compression: "npm:1.8.2"
     dir-glob: "npm:3.0.1"
     dotenv: "npm:18.0.8"
-    electron: "npm:44.4.5"
+    electron: "npm:45.7.0"
     es-toolkit: "npm:1.52.0"
     esbuild: "npm:0.28.2"
     eslint: "npm:10.14.0"
@@ -9652,9 +9625,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"electron@npm:44.4.5":
-  version: 44.4.5
-  resolution: "electron@npm:44.4.5"
+"electron@npm:45.7.0":
+  version: 45.7.0
+  resolution: "electron@npm:45.7.0"
   dependencies:
     "@electron-internal/extract-zip": "npm:^1.0.1"
     "@electron/get": "npm:^5.0.0"
@@ -9662,7 +9635,7 @@ __metadata:
   bin:
     electron: cli.js
     install-electron: install.js
-  checksum: 10c0/42e112458252a0c63de488eb99aa40f2ccce1010bd6a18c2131109999d825bebc5e6c7bf787d670bda52f2c5c61efd63b31b6a747034732245fbfc800a76349d
+  checksum: 10c0/c757a2becc723f8b005401b30a2eab3e928108ce9199f2ed0efa5006738f3eac90a247cb27180805a891f79086c4cb69fae10f6c8c15b7a9a103813030796a2a
   languageName: node
   linkType: hard
 
