@@ -1,5 +1,5 @@
 import { lstat, readFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { API_FEATURES } from './ApiFeatures.ts';
 
 /**
@@ -31,7 +31,7 @@ export async function checkApiArtifacts(generated, maintained) {
       listFiles(generated, directory),
       listFiles(maintained, directory),
     ]);
-    const manifest = join(directory, '.quivra-manifest.json');
+    const manifest = posix.join(directory, '.quivra-manifest.json');
     if (!freshFiles.includes(manifest) || freshFiles.length < 2) {
       throw new Error(`Generation did not produce a complete ${feature} client.`);
     }
@@ -66,7 +66,8 @@ async function listFiles(root, path) {
   const files = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (entry.isFile() && entry.name === '.quivra.lock') continue;
-    const child = join(path, entry.name);
+    // Artifact paths stay repository-relative POSIX paths on every platform.
+    const child = posix.join(path, entry.name);
     if (entry.isDirectory()) files.push(...(await listFiles(root, child)));
     else if (entry.isFile()) files.push(child);
     else throw new Error(`Expected a regular API artifact at ${child}.`);
