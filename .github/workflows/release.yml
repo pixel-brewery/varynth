@@ -315,7 +315,10 @@ jobs:
         run: echo 'macOS bundles use ad-hoc sealing without Apple certificates or notarization.'
 
       - name: Build and package the application
-        run: yarn package
+        run: |
+          # macOS runners default to 256 open files; electron-packager copies node_modules in parallel.
+          ulimit -n 10240
+          yarn package
 
       - name: Verify packaged version and update origin
         run: node tools/release/VerifyReleasePackage.mjs
