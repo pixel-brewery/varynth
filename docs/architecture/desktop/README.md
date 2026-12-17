@@ -61,9 +61,9 @@ allows the same 28-second cleanup budget. It next signals only its own child wit
 SIGTERM and, after three more seconds, SIGKILL. A final three-second deadline reports
 unconfirmed termination; force termination also reports unconfirmed cleanup.
 The outer launcher allows 158 seconds for desktop exit so it does not cut across
-this startup/cleanup window. Force termination can leave preserved runtime claims and
-requires the deliberate recovery defined by the runtime contract; it never deletes
-user data or adopts a stale engine.
+this startup/cleanup window. Force termination can leave preserved runtime claims; the
+next start recovers them as defined by the runtime contract once their recorded process
+has exited. It never deletes user data or adopts a running engine.
 
 ### Renew a rejected local session
 

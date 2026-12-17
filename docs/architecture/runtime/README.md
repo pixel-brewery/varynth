@@ -38,11 +38,18 @@ check owner and private permissions. Windows relies on the host user's directory
 ACLs; Windows behavior needs its own acceptance evidence.
 
 A separate exclusive startup claim covers engine creation and the entire runtime
-lifetime. The engine retains its independent database claim. Existing, changed,
-unknown or unreachable descriptors and claims are preserved. Authentication failure
-never triggers stale takeover or database repair. Recovery after an abnormal process
-exit requires the operator to establish that the former owner has stopped before
-deliberately recovering its preserved claims. Database contents are not deleted.
+lifetime. The engine retains its independent database claim. Authentication failure
+never triggers database repair, and database contents are never deleted.
+
+An unreachable descriptor or an existing startup claim is recovered only when every
+present claim (database claim, startup claim and descriptor) is a recognized private
+file whose recorded process no longer exists on this host. Varynth then removes them,
+the database claim first and the descriptor last, re-reading each file immediately
+before removal, and starts as a new owner on the preserved database. A running or
+inaccessible process, this process's own identifier, an unknown or changed file, or
+a lone database claim preserves every claim and reports the failure. A reused process
+identifier therefore errs toward preservation; recovery in that case still requires
+the operator to establish that the former owner has stopped.
 
 ## Admission and launch sequence
 
@@ -188,7 +195,7 @@ unavailable response; the historical design prototype is never substituted.
 ## Verification obligations
 
 Colocated specs cover denied requests without mutations, one-use launch/session
-isolation, actual configuration, real engine reuse, preserved stale state, startup
+isolation, actual configuration, real engine reuse, preserved live or unknown claims, recovery of exited owners, startup
 failure cleanup, early stop/launch suppression, strict API validation, protected generated OpenAPI and commit-to-SSE
 delivery/logout. Source tests do not establish packaged Electron, Windows ACLs,
 cross-process launcher integration or a working browser project workflow. Those
