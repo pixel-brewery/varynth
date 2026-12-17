@@ -52,8 +52,8 @@ yarn package:smoke
 
 `verify:source` covers agent configuration, documentation links, formatting,
 localization, UI rules, design references, lint, database and API contracts, tooling
-specs, types and unit tests. `package:smoke` builds an unsigned host package and starts
-its runtime. `yarn verify` runs both. Use `yarn nx show project <project> --json` to
+specs, types and unit tests. `package:smoke` builds an ad-hoc sealed (not
+certificate-signed) host package and starts its runtime. `yarn verify` runs both. Use `yarn nx show project <project> --json` to
 find a focused target.
 
 For documentation-only pull requests, merge groups and pushes, CI classifies the
@@ -98,15 +98,45 @@ project website with the merge commit.
 ## Website
 
 The [project website](https://pixel-brewery.github.io/varynth/) is the static page in
-`site/`. [publish-pages.yml](.github/workflows/publish-pages.yml) deploys it to GitHub
-Pages when `site/`, the workflow or the application icon changes on `main`.
+`site/` plus a download section generated from published releases.
+[publish-pages.yml](.github/workflows/publish-pages.yml) rebuilds the complete site
+from GitHub Releases and deploys it to GitHub Pages when `site/`, `tools/release/`, the
+workflow or the application icon changes on `main`, after every release or Stable
+selection, and when a release is edited. Before the first release the source page is
+deployed unchanged. Keep the two marked `varynth:` regions in `site/index.html`; the
+generator replaces them, and the static Content-Security-Policy must stay.
 
 ## Releases
 
-Varynth has no release pipeline yet. `yarn package` produces an unsigned host
-artifact for local verification only; no installers, tags or GitHub releases are
-published. The root `package.json` keeps `private: true` because the application is
-not published as an npm package.
+Every non-documentation push to `main` publishes a patch release of the desktop
+application: ARM64 installers for macOS (DMG), Windows (Squirrel EXE) and Linux (DEB).
+Automatic releases start after the first release, which is always dispatched
+explicitly. Explicit releases are dispatched from `main`:
+
+```bash
+yarn release:patch
+yarn release:minor
+yarn release:major
+yarn release:dry-run
+```
+
+`release:dry-run` previews the next version and changelog with Nx without writing
+files, commits or tags. Never create versions, tags or GitHub Releases by hand: the
+[release workflow](.github/workflows/release.yml) prepares one metadata-only commit
+(`package.json`, `yarn.lock`, `CHANGELOG.md`) and tag, verifies and builds it on
+native ARM64 runners, and only then pushes commit and tag atomically through the
+dedicated release App and publishes the Release. The App token is used for nothing
+else; its private key lives only in the `release-main` environment. Without that
+configuration the run stops before publication.
+
+The macOS app has an ad-hoc seal and is not notarized; Windows and Debian installers
+are unsigned. GitHub **Latest** is the Stable channel and the highest release is
+Canary. [promote-release.yml](.github/workflows/promote-release.yml) selects an older
+published version as Stable without rebuilding it. `yarn make` builds the local host
+installer under `.codex-work/native/installer` for verification only. The root
+`package.json` keeps `private: true` because the application is not published as an
+npm package. See [desktop releases](docs/architecture/desktop/releases.md) for the
+complete contract and the owner prerequisites.
 
 ## Security and reference repositories
 

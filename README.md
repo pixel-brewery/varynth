@@ -157,8 +157,13 @@ the known Mosaik dialog-label limitation and the precise acceptance scope.
 Importer, exporter and checker plugin roles have source and fixture coverage;
 the accepted browser execution uses the transform role.
 
-Windows/Linux acceptance, signed/notarized installers and public distribution
-remain outside the completed local milestone. Cloud accounts, collaboration and
+The release pipeline publishes ARM64 installers for macOS (ad-hoc sealed, not
+notarized DMG), Windows (unsigned Squirrel EXE) and Linux (unsigned DEB) on
+[GitHub Releases](https://github.com/pixel-brewery/varynth/releases) and the
+[project website](https://pixel-brewery.github.io/varynth/). No release has been
+published yet; see [desktop releases](docs/architecture/desktop/releases.md).
+Native installation on Windows/Linux and certificate-signed or notarized
+installers remain outside the completed local milestone. Cloud accounts, collaboration and
 a public plugin store are unavailable.
 
 ## Architecture and development
@@ -196,8 +201,9 @@ generates the feature clients with Quivra. Use Node.js 26 or later for this tool
 `yarn api:check` captures the current API and compares the tracked contracts and
 clients without replacing them. Database migrations live under `apps/database`.
 
-`yarn package` builds an unsigned host artifact under ignored
-`.codex-work/native`. `yarn package:smoke` also runs the packaged runtime probe.
+`yarn package` builds an ad-hoc sealed (not certificate-signed) host artifact under
+ignored `.codex-work/native`. `yarn package:smoke` also runs the packaged runtime
+probe, and `yarn make` wraps the ARM64 host artifact in its installer.
 The Figma build produces a manifest template until supplied with a real plugin
 ID; its [technical contract](docs/architecture/figma-transfer/README.md) describes
 the development workflow.

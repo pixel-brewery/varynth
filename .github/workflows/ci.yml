@@ -156,6 +156,14 @@ jobs:
       - name: Package and start the packaged runtime
         run: yarn package:smoke
 
+      - name: Create and verify macOS installer
+        run: |
+          set -euo pipefail
+          yarn package:installer
+          version="$(node -p 'require("./package.json").version')"
+          codesign --verify --deep --strict --verbose=2 .codex-work/native/out/Varynth-darwin-arm64/Varynth.app
+          hdiutil verify ".codex-work/native/installer/Varynth-darwin-arm64-${version}.dmg"
+
   quality-gate:
     name: Quality Gate
     if: ${{ always() }}

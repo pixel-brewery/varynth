@@ -1,0 +1,727 @@
+name: Continuous Desktop Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      specifier:
+        description: Semantic version increment for the next desktop release
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      source_sha:
+        description: Exact merge source required by the automatic dependency release request
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: continuous-desktop-release
+  cancel-in-progress: false
+
+env:
+  RELEASE_SPECIFIER: ${{ inputs.specifier || 'patch' }}
+  NODE_VERSION: 24.20.0
+  YARN_VERSION: 4.10.3
+
+jobs:
+  changes:
+    name: Classify release changes
+    if: github.repository_id == '1446474038' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      documentation_only: ${{ steps.scope.outputs.documentation_only }}
+      release_allowed: ${{ steps.first-release.outputs.release_allowed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Classify the event diff
+        id: scope
+        run: node tools/ci/ClassifyCiChanges.mjs
+      # The first release is an explicit owner decision. Pushes and dependency
+      # release requests publish patch releases only after a stable tag exists.
+      - name: Defer automatic releases until the first explicit release
+        id: first-release
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          stable_tags="$(git tag --list 'v*')"
+          if grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' <<< "$stable_tags"; then
+            echo 'release_allowed=true' >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ -z "$SOURCE_SHA" ]; then
+            echo 'release_allowed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::notice title=No desktop release yet::Dispatch the first release explicitly, for example with yarn release:minor. Automatic patch releases start after it.'
+            echo 'release_allowed=false' >> "$GITHUB_OUTPUT"
+          fi
+
+  configure:
+    name: Resolve release identity
+    needs: changes
+    if: github.repository_id == '1446474038' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.documentation_only != 'true' && needs.changes.outputs.release_allowed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+      pages: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+      commit: ${{ steps.release.outputs.commit }}
+      update-base-url: ${{ steps.origin.outputs.update-base-url }}
+      artifact-base-url: ${{ steps.origin.outputs.artifact-base-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require the requested merge source
+        env:
+          EXPECTED_SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$EXPECTED_SOURCE_SHA" ] && [ "$EXPECTED_SOURCE_SHA" != "$GITHUB_SHA" ]; then
+            echo 'The requested merge source no longer matches this workflow revision.' >&2
+            exit 1
+          fi
+
+      - name: Require the public release repository and configured update site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIGURED_BASE_URL: ${{ vars.VARYNTH_UPDATE_BASE_URL }}
+        run: |
+          set -euo pipefail
+          gh api repositories/1446474038 --jq '{id, full_name, private, default_branch}' > "$RUNNER_TEMP/release-repository.json"
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const repository = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/release-repository.json`, 'utf8'));
+          if (repository.id !== 1446474038 || repository.full_name !== process.env.GITHUB_REPOSITORY || repository.full_name !== 'pixel-brewery/varynth' || repository.private || repository.default_branch !== 'main') {
+            throw new Error('Desktop publication requires the public pixel-brewery/varynth repository with main as its default branch.');
+          }
+          NODE
+          gh api "repos/${GITHUB_REPOSITORY}/pages" > "$RUNNER_TEMP/release-pages.json"
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const pages = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/release-pages.json`, 'utf8'));
+          const baseUrl = (process.env.CONFIGURED_BASE_URL || 'https://pixel-brewery.github.io/varynth').replace(/\/+$/u, '');
+          const parsed = new URL(baseUrl);
+          if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash) {
+            throw new Error('The update origin must be a credential-free HTTPS URL.');
+          }
+          if (pages.build_type !== 'workflow' || pages.html_url?.replace(/\/+$/u, '') !== baseUrl) {
+            throw new Error('Match VARYNTH_UPDATE_BASE_URL to this repository\'s GitHub Pages site deployed by Actions before releasing.');
+          }
+          NODE
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - run: corepack enable && corepack prepare "yarn@$YARN_VERSION" --activate
+
+      - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+
+      # Prepare exactly once. The same metadata-only commit is verified, packaged
+      # and finally pushed; no later job repeats version or changelog resolution.
+      - name: Resolve the semantic release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$RELEASE_SPECIFIER" in patch|minor|major) ;; *) exit 1 ;; esac
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          release_args=("$RELEASE_SPECIFIER")
+          stable_tags="$(git tag --list)"
+          if ! grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' <<< "$stable_tags"; then
+            release_args+=(--first-release)
+          fi
+          yarn release:nx "${release_args[@]}"
+          version="$(node -p "require('./package.json').version")"
+          tag="v${version}"
+          git show-ref --verify --quiet "refs/tags/${tag}"
+          yarn prettier --write CHANGELOG.md
+          if ! git diff --quiet -- CHANGELOG.md; then
+            git add CHANGELOG.md
+            git commit --amend --no-edit
+            git tag --force --annotate "$tag" --message "$tag"
+          fi
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          test "$(git rev-list --count "${GITHUB_SHA}..HEAD")" = 1
+          test "$(git rev-parse "${tag}^{commit}")" = "$(git rev-parse HEAD)"
+          while IFS= read -r path; do
+            case "$path" in
+              package.json|yarn.lock|CHANGELOG.md) ;;
+              *) echo "Unexpected release change: $path" >&2; exit 1 ;;
+            esac
+          done < <(git diff --name-only "$GITHUB_SHA" HEAD)
+          test -z "$(git status --porcelain --untracked-files=no)"
+          node --input-type=module -e "import { IsReleaseVersion } from './tools/release/ReleaseContract.mjs'; if (!IsReleaseVersion(process.argv[1])) process.exit(1);" "$version"
+          mkdir -p "$RUNNER_TEMP/release-metadata"
+          git bundle create "$RUNNER_TEMP/release-metadata/release.bundle" "refs/tags/${tag}" "^${GITHUB_SHA}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # The update origin is compiled into Electron Main, so every build job needs the
+      # same value. A repository variable wins so a custom domain can replace the
+      # default GitHub Pages origin without touching this workflow.
+      - name: Resolve the update origin
+        id: origin
+        env:
+          CONFIGURED_BASE_URL: ${{ vars.VARYNTH_UPDATE_BASE_URL }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          base_url="${CONFIGURED_BASE_URL:-https://pixel-brewery.github.io/varynth}"
+          while [[ "$base_url" == */ ]]; do base_url="${base_url%/}"; done
+          case "$base_url" in
+            https://*) ;;
+            *) echo "The update origin must be an HTTPS URL: $base_url" >&2; exit 1 ;;
+          esac
+          echo "update-base-url=$base_url" >> "$GITHUB_OUTPUT"
+          echo "artifact-base-url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/v${RELEASE_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse to reuse an existing release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/${RELEASE_TAG}" > "$RUNNER_TEMP/release-refs.json"
+          if jq -e --arg ref "refs/tags/${RELEASE_TAG}" 'any(.[]; .ref == $ref)' "$RUNNER_TEMP/release-refs.json" >/dev/null; then
+            echo "Release ${RELEASE_TAG} already exists and published bytes are immutable." >&2
+            exit 1
+          fi
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[].tag_name' > "$RUNNER_TEMP/release-tags.txt"
+          if grep -Fxq "$RELEASE_TAG" "$RUNNER_TEMP/release-tags.txt"; then
+            echo "Release ${RELEASE_TAG} already exists and published bytes are immutable." >&2
+            exit 1
+          fi
+
+      - name: Preserve the exact prepared release commit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-metadata
+          path: ${{ runner.temp }}/release-metadata/release.bundle
+          if-no-files-found: error
+          retention-days: 14
+
+  verify:
+    name: Verify release source (${{ matrix.os }})
+    needs: configure
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      RELEASE_TAG: ${{ needs.configure.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.configure.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-metadata
+          path: ${{ runner.temp }}/release-metadata
+      - name: Check out the exact prepared release
+        run: |
+          set -euo pipefail
+          git bundle verify "$RUNNER_TEMP/release-metadata/release.bundle"
+          git fetch --no-tags "$RUNNER_TEMP/release-metadata/release.bundle" "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          test "$(git rev-parse "${RELEASE_TAG}^{commit}")" = "$RELEASE_COMMIT"
+          git checkout --detach "$RELEASE_COMMIT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: corepack enable && corepack prepare "yarn@$YARN_VERSION" --activate
+      - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+      - run: yarn verify:source
+      - run: yarn build
+
+  # Each installer is built on a native ARM64 runner: packaging stages the
+  # host-installed runtime closure, including platform-specific native modules.
+  macos:
+    name: macOS arm64 release
+    needs: configure
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      RELEASE_VERSION: ${{ needs.configure.outputs.version }}
+      RELEASE_TAG: ${{ needs.configure.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.configure.outputs.commit }}
+      VARYNTH_UPDATE_BASE_URL: ${{ needs.configure.outputs.update-base-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-metadata
+          path: ${{ runner.temp }}/release-metadata
+      - name: Check out the exact prepared release
+        run: |
+          set -euo pipefail
+          git bundle verify "$RUNNER_TEMP/release-metadata/release.bundle"
+          git fetch --no-tags "$RUNNER_TEMP/release-metadata/release.bundle" "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          test "$(git rev-parse "${RELEASE_TAG}^{commit}")" = "$RELEASE_COMMIT"
+          git checkout --detach "$RELEASE_COMMIT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: corepack enable && corepack prepare "yarn@$YARN_VERSION" --activate
+      - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+      - name: Report macOS package signing mode
+        run: echo 'macOS bundles use ad-hoc sealing without Apple certificates or notarization.'
+
+      - name: Build and package the application
+        run: yarn package
+
+      - name: Verify packaged version and update origin
+        run: node tools/release/VerifyReleasePackage.mjs
+
+      - name: Verify the packaged runtime
+        run: node apps/desktop/tools/verify-runtime.mjs
+
+      - name: Create macOS installer
+        run: yarn package:installer
+
+      # Every macOS app must be structurally sealed. Ad-hoc sealing preserves
+      # bundle integrity without claiming Apple publisher trust.
+      - name: Verify macOS application and disk image
+        run: |
+          set -euo pipefail
+          APP_PATH='.codex-work/native/out/Varynth-darwin-arm64/Varynth.app'
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          DETAILS_PATH="$RUNNER_TEMP/varynth-codesign-details.txt"
+          codesign -dvvv "$APP_PATH" 2> "$DETAILS_PATH"
+          cat "$DETAILS_PATH"
+          grep -q '^Signature=adhoc$' "$DETAILS_PATH"
+          if grep -q 'flags=.*runtime' "$DETAILS_PATH"; then
+            echo 'Ad-hoc macOS builds cannot enable Hardened Runtime without a stable Team ID.' >&2
+            exit 1
+          fi
+          DMG_PATH=".codex-work/native/installer/Varynth-darwin-arm64-${RELEASE_VERSION}.dmg"
+          hdiutil verify "$DMG_PATH"
+          mkdir -p "$RUNNER_TEMP/release-installer"
+          cp "$DMG_PATH" "$RUNNER_TEMP/release-installer/"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: update-darwin-arm64
+          path: ${{ runner.temp }}/release-installer/Varynth-darwin-arm64-${{ env.RELEASE_VERSION }}.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Windows arm64 release
+    needs: configure
+    runs-on: windows-11-arm
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      RELEASE_VERSION: ${{ needs.configure.outputs.version }}
+      RELEASE_TAG: ${{ needs.configure.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.configure.outputs.commit }}
+      VARYNTH_UPDATE_BASE_URL: ${{ needs.configure.outputs.update-base-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-metadata
+          path: ${{ runner.temp }}/release-metadata
+      - name: Check out the exact prepared release
+        run: |
+          set -euo pipefail
+          git bundle verify "$RUNNER_TEMP/release-metadata/release.bundle"
+          git fetch --no-tags "$RUNNER_TEMP/release-metadata/release.bundle" "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          test "$(git rev-parse "${RELEASE_TAG}^{commit}")" = "$RELEASE_COMMIT"
+          git checkout --detach "$RELEASE_COMMIT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: corepack enable && corepack prepare "yarn@$YARN_VERSION" --activate
+      - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+      - name: Report Windows package signing mode
+        run: echo 'Windows installers are intentionally unsigned.'
+
+      - name: Build and package the application
+        run: yarn package
+
+      - name: Verify packaged version and update origin
+        run: node tools/release/VerifyReleasePackage.mjs
+
+      - name: Create Windows installer
+        run: yarn package:installer
+
+      - name: Stage the Windows installer
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release-installer"
+          cp .codex-work/native/installer/VarynthSetup.exe "$RUNNER_TEMP/release-installer/"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: update-win32-arm64
+          path: ${{ runner.temp }}/release-installer/VarynthSetup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux arm64 release
+    needs: configure
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      RELEASE_VERSION: ${{ needs.configure.outputs.version }}
+      RELEASE_TAG: ${{ needs.configure.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.configure.outputs.commit }}
+      VARYNTH_UPDATE_BASE_URL: ${{ needs.configure.outputs.update-base-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-metadata
+          path: ${{ runner.temp }}/release-metadata
+      - name: Check out the exact prepared release
+        run: |
+          set -euo pipefail
+          git bundle verify "$RUNNER_TEMP/release-metadata/release.bundle"
+          git fetch --no-tags "$RUNNER_TEMP/release-metadata/release.bundle" "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          test "$(git rev-parse "${RELEASE_TAG}^{commit}")" = "$RELEASE_COMMIT"
+          git checkout --detach "$RELEASE_COMMIT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Report Linux package signing mode
+        run: echo '::warning title=Unsigned Linux build::The Debian artifact is published without a package signature. Verify the release manifest checksum before installing.'
+      - name: Install Debian packaging tools
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y fakeroot dpkg
+      - run: corepack enable && corepack prepare "yarn@$YARN_VERSION" --activate
+      - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+
+      - name: Build and package the application
+        run: yarn package
+
+      - name: Verify packaged version and update origin
+        run: node tools/release/VerifyReleasePackage.mjs
+
+      - name: Create Debian package
+        run: yarn package:installer
+
+      - name: Verify the Debian package
+        run: |
+          set -euo pipefail
+          DEB_PATH=".codex-work/native/installer/varynth_${RELEASE_VERSION}_arm64.deb"
+          test "$(dpkg-deb --field "$DEB_PATH" Package)" = varynth
+          test "$(dpkg-deb --field "$DEB_PATH" Version)" = "$RELEASE_VERSION"
+          test "$(dpkg-deb --field "$DEB_PATH" Architecture)" = arm64
+          mkdir -p "$RUNNER_TEMP/release-installer"
+          cp "$DEB_PATH" "$RUNNER_TEMP/release-installer/"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: update-linux-arm64
+          path: ${{ runner.temp }}/release-installer/varynth_${{ env.RELEASE_VERSION }}_arm64.deb
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish installer-only ARM64 release
+    needs: [configure, verify, macos, windows, linux]
+    environment: release-main
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: desktop-update-publication
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      VARYNTH_RELEASE_VERSION: ${{ needs.configure.outputs.version }}
+      VARYNTH_RELEASE_COMMIT: ${{ needs.configure.outputs.commit }}
+      RELEASE_TAG: ${{ needs.configure.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.configure.outputs.commit }}
+      VARYNTH_UPDATE_BASE_URL: ${{ needs.configure.outputs.update-base-url }}
+      VARYNTH_UPDATE_ARTIFACT_BASE_URL: ${{ needs.configure.outputs.artifact-base-url }}
+      VARYNTH_UPDATE_CHANNEL: all
+      VARYNTH_UPDATE_INPUT: .codex-work/release/update-input
+      VARYNTH_UPDATE_OUTPUT: .codex-work/release/update-publication
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-metadata
+          path: ${{ runner.temp }}/release-metadata
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: update-*
+          path: .codex-work/release/update-input
+
+      # A newer main commit gets its own queued release. Never attach the current
+      # artifacts or changelog to a source revision that main has already passed.
+      - name: Require the current main revision
+        run: |
+          set -euo pipefail
+          git fetch origin main --tags
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "main moved beyond ${GITHUB_SHA}; the newer workflow run owns the next release." >&2
+            exit 1
+          fi
+
+      - name: Verify the exact prepared version, changelog, commit and tag
+        run: |
+          set -euo pipefail
+          git bundle verify "$RUNNER_TEMP/release-metadata/release.bundle"
+          git fetch --no-tags "$RUNNER_TEMP/release-metadata/release.bundle" "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          test "$(git rev-parse "${RELEASE_TAG}^{commit}")" = "$RELEASE_COMMIT"
+          test "$(git rev-parse "${RELEASE_COMMIT}^")" = "$GITHUB_SHA"
+          test "$(git rev-list --count "${GITHUB_SHA}..${RELEASE_COMMIT}")" = 1
+          while IFS= read -r path; do
+            case "$path" in
+              package.json|yarn.lock|CHANGELOG.md) ;;
+              *) echo "Unexpected release change: $path" >&2; exit 1 ;;
+            esac
+          done < <(git diff --name-only "$GITHUB_SHA" "$RELEASE_COMMIT")
+          git checkout --detach "$RELEASE_COMMIT"
+          actual_version="$(node -p "require('./package.json').version")"
+          if [ "$actual_version" != "$VARYNTH_RELEASE_VERSION" ]; then
+            echo "Resolved ${actual_version}, expected ${VARYNTH_RELEASE_VERSION}." >&2
+            exit 1
+          fi
+
+      # Produces the flat asset store uploaded to the release plus the version
+      # manifest and icon that the update origin reconstructs from the release.
+      - name: Prepare the release assets and version metadata
+        run: node tools/release/PrepareUpdatePublication.mjs
+
+      - name: Write the release notes
+        run: |
+          set -euo pipefail
+          {
+            echo "Varynth ${VARYNTH_RELEASE_VERSION}, built from ${RELEASE_COMMIT}."
+            echo
+            echo "## Install"
+            echo
+            echo "| Platform | Download |"
+            echo "| --- | --- |"
+            echo "| macOS (Apple Silicon) | \`Varynth-darwin-arm64-${VARYNTH_RELEASE_VERSION}.dmg\` |"
+            echo "| Windows (ARM64) | \`VarynthSetup.exe\` |"
+            echo "| Linux (ARM64) | \`varynth_${VARYNTH_RELEASE_VERSION}_arm64.deb\` |"
+            echo
+            echo "## Installation and signatures"
+            echo
+            echo "These builds have no publisher certificate: macOS uses an ad-hoc bundle seal and is not notarized; Windows and Debian installers are unsigned. Gatekeeper or SmartScreen may require an explicit approval. Review the public source and verify the release-manifest SHA-256 values. Download and run at your own discretion. The MIT license supplies the software as-is, without warranty."
+            echo
+            echo "### macOS first launch — no Apple Developer membership required"
+            echo
+            echo "1. Open the DMG and read \`Read me first - Open Varynth.txt\`. Drag Varynth to Applications."
+            echo "2. Open Varynth from Applications once. If macOS blocks it, choose Done."
+            echo "3. Open System Settings > Privacy & Security, scroll to Security, and choose Open Anyway (German: Dennoch öffnen). Confirm Open."
+            echo "4. Open Varynth normally from Applications afterwards. If Open Anyway is missing, attempt to open Varynth again and return to Privacy & Security."
+            echo
+            echo "This is an explicit approval for Varynth. No Apple Developer account, paid certificate or global security change is required."
+            echo
+            echo "Source and release downloads are public at https://github.com/pixel-brewery/varynth."
+            echo
+            echo "## Changelog"
+            echo
+            awk -v heading="## ${VARYNTH_RELEASE_VERSION} " '
+              index($0, heading) == 1 { found = 1 }
+              found && index($0, "## ") == 1 && index($0, heading) != 1 { exit }
+              found { print }
+              END { if (!found) exit 1 }
+            ' CHANGELOG.md
+            echo
+            echo "## Verification"
+            echo
+            echo "Checksums are listed in the version manifest at ${VARYNTH_UPDATE_BASE_URL}/releases/${VARYNTH_RELEASE_VERSION}/manifest.json."
+          } > .codex-work/release/release-notes.md
+
+      - name: Recheck the release publication preconditions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repositories/1446474038 --jq 'select(.id == 1446474038 and .full_name == "pixel-brewery/varynth" and .private == false and .default_branch == "main") | .full_name' | grep -Fx "$GITHUB_REPOSITORY"
+          git fetch origin main --tags
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo 'main changed after verification; the newer release run owns publication.' >&2
+            exit 1
+          fi
+
+      # Nothing has been pushed or published yet. Without the dedicated release App
+      # the run stops here and leaves main, tags and Releases untouched.
+      - name: Require the release app configuration
+        env:
+          RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
+          HAS_RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY != '' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RELEASE_APP_ID" ] || [ "$HAS_RELEASE_APP_PRIVATE_KEY" != 'true' ]; then
+            echo '::error title=Release app is not configured::Set RELEASE_APP_ID and the release-main environment secret RELEASE_APP_PRIVATE_KEY, and install the release App for this repository, before publishing. Nothing was pushed or published.'
+            exit 1
+          fi
+
+      # Use the dedicated App only for this verified metadata push. Mint its token
+      # after verification and limit the installation token to this repository.
+      - name: Create the release push token
+        id: release-app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      # Version, changelog and tag become visible together only after every local
+      # release input is ready. The atomic push prevents either ref landing alone.
+      - name: Publish the release commit and tag
+        env:
+          RELEASE_PUSH_TOKEN: ${{ steps.release-app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RELEASE_PUSH_TOKEN" ]; then
+            echo '::error title=Release push token is missing::The dedicated release app did not provide a publication token.'
+            exit 1
+          fi
+          auth_header="$(printf 'x-access-token:%s' "$RELEASE_PUSH_TOKEN" | base64 -w0)"
+          echo "::add-mask::${auth_header}"
+          git -c "http.${GITHUB_SERVER_URL}/.extraheader=AUTHORIZATION: basic ${auth_header}" push --atomic origin "HEAD:refs/heads/main" "refs/tags/${RELEASE_TAG}"
+
+      # Assets must exist at their advertised URLs before any channel points at them.
+      - name: Stage the GitHub release
+        id: staged-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --draft \
+            --latest=false \
+            --title "Varynth $VARYNTH_RELEASE_VERSION" \
+            --notes-file .codex-work/release/release-notes.md \
+            .codex-work/release/update-publication/assets/* \
+            ".codex-work/release/update-publication/releases/${VARYNTH_RELEASE_VERSION}/manifest.json" \
+            ".codex-work/release/update-publication/releases/${VARYNTH_RELEASE_VERSION}/shared/varynth.ico"
+          release_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '[.[] | select(.tag_name == env.RELEASE_TAG and .draft == true)] | if length == 1 then .[0].id else error("Expected exactly one staged release") end')"
+          echo "release-id=$release_id" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the staged release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGED_RELEASE_ID: ${{ steps.staged-release.outputs.release-id }}
+        run: |
+          set -euo pipefail
+          manifest_path=".codex-work/release/update-publication/releases/${VARYNTH_RELEASE_VERSION}/manifest.json"
+          release_path='.codex-work/release/staged-release.json'
+          for attempt in 1 2 3 4 5; do
+            gh api "repos/${GITHUB_REPOSITORY}/releases/${STAGED_RELEASE_ID}" > "$release_path"
+            if node tools/release/VerifyPublishedReleaseAssets.mjs "$manifest_path" "$release_path" --draft; then
+              exit 0
+            fi
+            sleep "$((attempt * 5))"
+          done
+          echo "The staged release does not match its version manifest." >&2
+          exit 1
+
+      # The release becomes visible only after every installer and its durable
+      # metadata have been uploaded and checked. Both channels advance together.
+      - name: Publish the verified release and select Stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGED_RELEASE_ID: ${{ steps.staged-release.outputs.release-id }}
+        run: gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${STAGED_RELEASE_ID}" -F draft=false -f make_latest=true > /dev/null
+
+      - name: Confirm every advertised asset is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" > .codex-work/release/published-release.json && node tools/release/VerifyPublishedReleaseAssets.mjs ".codex-work/release/update-publication/releases/${VARYNTH_RELEASE_VERSION}/manifest.json" .codex-work/release/published-release.json; then
+              exit 0
+            fi
+            sleep "$((attempt * 5))"
+          done
+          echo 'The public release did not expose its verified canonical download URLs.' >&2
+          exit 1
+
+  update-site:
+    name: Refresh public downloads and update feeds
+    needs: [configure, publish]
+    uses: ./.github/workflows/publish-pages.yml
+    with:
+      stable-version: ${{ needs.configure.outputs.version }}
+      advance-canary: true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
