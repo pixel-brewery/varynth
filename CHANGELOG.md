@@ -1,3 +1,15 @@
+## 0.1.1 (2026-12-17)
+
+### 🩹 Fixes
+
+- **ci:** raise the open-file limit before macOS packaging ([873befc](https://github.com/pixel-brewery/varynth/commit/873befc))
+- **runtime:** recover claims left by an exited runtime ([#9](https://github.com/pixel-brewery/varynth/pull/9))
+
+### ❤️ Thank You
+
+- André Wehlert @RueDeRennes
+- RueDeRennes @RueDeRennes
+
 ## 0.1.0 (2026-12-17)
 
 ### 🚀 Features
