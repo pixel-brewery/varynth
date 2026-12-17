@@ -288,6 +288,8 @@ function digest(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 async function syncDirectory(path: string): Promise<void> {
+  // Windows cannot open a directory for fsync; NTFS journals the preceding rename itself.
+  if (process.platform === 'win32') return;
   const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     await handle.sync();
