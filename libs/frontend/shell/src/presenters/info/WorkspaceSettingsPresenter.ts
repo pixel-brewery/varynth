@@ -4,7 +4,12 @@ import { form, maxLength, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { trimmedMinLength } from '@pixel-brewery/mosaik-elements-angular/cdk/forms';
 import { asyncCommand, command, ViewPresenter } from '@pixel-brewery/presenter-angular';
-import { HostInfo, ThemePreferences, WorkspaceContext } from '@varynth/frontend-core';
+import {
+  DesktopUpdates,
+  HostInfo,
+  ThemePreferences,
+  WorkspaceContext,
+} from '@varynth/frontend-core';
 import { infoLoc } from '../../locale/info.de';
 // #endregion
 
@@ -47,6 +52,7 @@ export class WorkspaceSettingsPresenter extends ViewPresenter {
   public readonly mode = this._theme.mode;
   public readonly selected = this._workspace.selected;
   public readonly surface = this._host.surface;
+  public readonly updatesSupported = inject(DesktopUpdates).supported;
   public readonly saved = computed(
     () => this._saved() && this._settings().name.trim() === this._theme.workspaceName(),
   );

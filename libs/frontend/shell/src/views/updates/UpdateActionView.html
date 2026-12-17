@@ -1,0 +1,14 @@
+@if (presenter.action(); as action) {
+  <mosaik-button
+    size="small"
+    changeEffect="roll"
+    [label]="action.label"
+    [icon]="action.icon"
+    [variant]="action.variant"
+    [appearance]="action.appearance"
+    [progress]="action.progress"
+    [disabled]="action.progress === null && !action.command.canExecute()"
+    [attr.aria-label]="action.ariaLabel"
+    (click)="action.command.execute()"
+  />
+}

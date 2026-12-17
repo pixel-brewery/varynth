@@ -111,6 +111,9 @@
   </div>
 
   <div class="flex min-w-0 flex-col gap-3">
+    @if (presenter.updatesSupported) {
+      <varynth-workspace-updates />
+    }
     <mosaik-card appearance="outline" class="min-w-0">
       <mosaik-card-header>
         <h2 class="[font:var(--mosaik-typography-headline5)]">

@@ -1,4 +1,5 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
+import type { IDesktopUpdateBridge } from '../desktop/DesktopUpdateState';
 declare global {
   interface Window {
     readonly varynthHost?: Readonly<{
@@ -9,6 +10,7 @@ declare global {
         projectId: string;
         expectedRevision: number;
       }) => Promise<{ cancelled: boolean; errorCode?: string }>;
+      updates?: IDesktopUpdateBridge;
     }>;
   }
 }
