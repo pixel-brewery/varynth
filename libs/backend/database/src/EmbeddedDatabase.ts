@@ -106,8 +106,19 @@ export class EmbeddedDatabase {
   // #endregion
 }
 
+/**
+ * The exclusive claim file beside a database directory; its owner record names `version`, `pid` and `owner`.
+ *
+ * @param dataDirectory - The absolute database directory the claim protects.
+ * @returns The sibling claim path.
+ * @public
+ */
+export function databaseClaimPath(dataDirectory: string): string {
+  return join(dirname(dataDirectory), `.${basename(dataDirectory)}.varynth-database.lock`);
+}
+
 async function acquireClaim(directory: string): Promise<() => Promise<void>> {
-  const claimPath = join(dirname(directory), `.${basename(directory)}.varynth-database.lock`);
+  const claimPath = databaseClaimPath(directory);
   const claim = JSON.stringify({ version: 1, pid: process.pid, owner: randomUUID() });
   let handle: Awaited<ReturnType<typeof open>>;
   try {

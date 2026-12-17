@@ -1,5 +1,5 @@
 export { DatabaseModule } from './DatabaseModule.js';
-export { EmbeddedDatabase } from './EmbeddedDatabase.js';
+export { EmbeddedDatabase, databaseClaimPath } from './EmbeddedDatabase.js';
 export { EmbeddedDatabaseError } from './EmbeddedDatabaseError.js';
 export type { IDatabaseModuleOptions } from './IDatabaseModuleOptions.js';
 export type { IEmbeddedDatabaseOptions } from './IEmbeddedDatabaseOptions.js';

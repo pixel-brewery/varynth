@@ -12,6 +12,7 @@ import type { ILocalRuntimeHandle } from './ILocalRuntimeHandle.js';
 import { LocalRuntimeError } from './LocalRuntimeError.js';
 import { ApplicationStartupCleanupError } from './ApplicationStartupCleanupError.js';
 import { closeWithinDeadline } from './closeWithinDeadline.js';
+import { recoverAbandonedClaims } from './recoverAbandonedClaims.js';
 import {
   readRuntimeDescriptor,
   removeRuntimeDescriptor,
@@ -29,7 +30,8 @@ const StatusSchema = z.strictObject({
 const LaunchSchema = z.strictObject({ launchUrl: z.string().max(256) });
 
 /**
- * Reuses an authenticated live owner before considering a new database or listener.
+ * Reuses an authenticated live owner before considering a new database or listener. Claims whose
+ * recorded processes have all exited are recovered; any other existing claim is preserved.
  *
  * @param options - Absolute private paths and the reusable backend factory.
  * @returns An owned runtime or an authenticated attachment that cannot stop its owner.
@@ -56,10 +58,25 @@ export async function startLocalRuntime(
   const directory = await realpath(options.dataDirectory);
   const descriptorPath = join(directory, 'runtime.json');
   const existing = await readRuntimeDescriptor(descriptorPath);
-  if (existing) return attach(existing, directory);
+  if (existing) {
+    try {
+      return await attach(existing, directory);
+    } catch (error) {
+      // An unreachable owner is replaced only after its process demonstrably exited.
+      if (!(await recoverAbandonedClaims(directory))) throw error;
+    }
+  }
 
   const instanceId = randomUUID();
-  const releaseClaim = await acquireStartupClaim(join(directory, '.runtime.lock'), instanceId);
+  const claimPath = join(directory, '.runtime.lock');
+  let releaseClaim: () => Promise<void>;
+  try {
+    releaseClaim = await acquireStartupClaim(claimPath, instanceId);
+  } catch (error) {
+    // A process that died during startup leaves a claim without a descriptor.
+    if (!isCode(error, 'RUNTIME_IN_USE') || !(await recoverAbandonedClaims(directory))) throw error;
+    releaseClaim = await acquireStartupClaim(claimPath, instanceId);
+  }
   let database: EmbeddedDatabase | undefined;
   let application: INestApplication | undefined;
   let published = false;
@@ -308,4 +325,8 @@ function validateOptions(options: ILocalRuntimeOptions): void {
       'The local port must be an integer from zero to 65535.',
     );
   }
+}
+
+function isCode(error: unknown, code: string): boolean {
+  return error instanceof LocalRuntimeError && error.code === code;
 }

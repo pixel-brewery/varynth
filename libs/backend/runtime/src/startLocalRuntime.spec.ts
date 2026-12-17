@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigModule } from '@pixel-brewery/archipel-platform-configuration';
 import { LocalRuntimeConfigStrategy } from '@varynth/backend-core';
 import { DatabaseModule, EmbeddedDatabase } from '@varynth/backend-database';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -102,6 +103,92 @@ describe('startLocalRuntime', () => {
     });
     expect(open).not.toHaveBeenCalled();
     expect(await readFile(join(directory, 'runtime.json'), 'utf8')).toBe(descriptor);
+  });
+
+  /** A process identifier that existed on this host and has since exited. */
+  function exitedProcessId(): number {
+    const { pid } = spawnSync(process.execPath, ['-e', ''], { stdio: 'ignore' });
+    if (!pid) throw new Error('The fixture process did not start.');
+    return pid;
+  }
+
+  async function writeAbandonedClaims(pid: number, descriptor = true): Promise<void> {
+    const instanceId = randomUUID();
+    await writeFile(
+      join(directory, '.database.varynth-database.lock'),
+      JSON.stringify({ version: 1, pid, owner: randomUUID() }),
+      { mode: 0o600 },
+    );
+    await writeFile(
+      join(directory, '.runtime.lock'),
+      JSON.stringify({ application: 'varynth', version: 1, pid, instanceId }),
+      { mode: 0o600 },
+    );
+    if (descriptor)
+      await writeFile(
+        join(directory, 'runtime.json'),
+        JSON.stringify({
+          version: 1,
+          application: 'varynth',
+          instanceId,
+          pid,
+          origin: 'http://127.0.0.1:1',
+          controlToken: 'a'.repeat(43),
+        }),
+        { mode: 0o600 },
+      );
+  }
+
+  it('recovers the claims of a runtime whose process exited without cleanup and keeps its database', async () => {
+    const first = await startLocalRuntime(options());
+    await first.stop();
+    const pid = exitedProcessId();
+    await writeAbandonedClaims(pid);
+    const owner = await startLocalRuntime(options());
+    handles.push(owner);
+    expect(owner.reused).toBe(false);
+    const descriptor = JSON.parse(await readFile(join(directory, 'runtime.json'), 'utf8'));
+    expect(descriptor).toMatchObject({ pid: process.pid, instanceId: owner.instanceId });
+    expect((await lstat(join(directory, 'database', 'PG_VERSION'))).isFile()).toBe(true);
+  });
+
+  it('recovers a startup claim left by a process that exited before publishing its descriptor', async () => {
+    await writeAbandonedClaims(exitedProcessId(), false);
+    const owner = await startLocalRuntime(options());
+    handles.push(owner);
+    expect(owner.reused).toBe(false);
+  });
+
+  it('preserves every claim while a recorded owner process is still running', async () => {
+    const child = spawn(process.execPath, ['-e', 'setTimeout(() => undefined, 60_000)'], {
+      stdio: 'ignore',
+    });
+    try {
+      if (!child.pid) throw new Error('The fixture process did not start.');
+      await writeAbandonedClaims(child.pid);
+      const descriptor = await readFile(join(directory, 'runtime.json'), 'utf8');
+      const open = vi.spyOn(EmbeddedDatabase, 'open');
+      await expect(startLocalRuntime(options())).rejects.toMatchObject({
+        code: 'RUNTIME_OWNER_UNAVAILABLE',
+      });
+      expect(open).not.toHaveBeenCalled();
+      expect(await readFile(join(directory, 'runtime.json'), 'utf8')).toBe(descriptor);
+      expect((await lstat(join(directory, '.runtime.lock'))).isFile()).toBe(true);
+      expect((await lstat(join(directory, '.database.varynth-database.lock'))).isFile()).toBe(true);
+    } finally {
+      child.kill('SIGKILL');
+    }
+  });
+
+  it('preserves an unrecognized claim even when the descriptor owner has exited', async () => {
+    await writeAbandonedClaims(exitedProcessId());
+    await writeFile(join(directory, '.runtime.lock'), 'unknown', { mode: 0o600 });
+    await expect(startLocalRuntime(options())).rejects.toMatchObject({
+      code: 'RUNTIME_OWNER_UNAVAILABLE',
+    });
+    expect(await readFile(join(directory, '.runtime.lock'), 'utf8')).toBe('unknown');
+    expect((await lstat(join(directory, 'runtime.json'))).isFile()).toBe(true);
+    expect((await lstat(join(directory, '.database.varynth-database.lock'))).isFile()).toBe(true);
   });
 
   it('closes the database and releases its claim when API composition fails before publication', async () => {

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { LocalRuntimeError } from './LocalRuntimeError.js';
 // #endregion
 
-const DescriptorSchema = z.strictObject({
+export const DescriptorSchema = z.strictObject({
   version: z.literal(1),
   application: z.literal('varynth'),
   instanceId: z.uuid(),
