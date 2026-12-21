@@ -161,7 +161,7 @@
     "@types/pg": "8.20.0",
     "@types/proper-lockfile": "4.1.4",
     "dir-glob": "3.0.1",
-    "electron": "45.7.0",
+    "electron": "45.8.2",
     "es-toolkit": "1.52.0",
     "esbuild": "0.28.2",
     "eslint": "10.14.0",
