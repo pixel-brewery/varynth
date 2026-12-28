@@ -12,7 +12,7 @@
     }
   },
   "dependencies": {
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "@nestjs/common": "12.7.3",
     "@pixel-brewery/archipel-platform-configuration": "0.1.31",
     "@pixel-brewery/archipel-platform-database": "0.1.31",
